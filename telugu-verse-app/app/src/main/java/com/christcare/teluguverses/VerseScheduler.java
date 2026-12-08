@@ -33,8 +33,10 @@ public final class VerseScheduler {
     private static final String OLD_CHANNEL_ID = "verse_every_30_min";
 
     /** Frequencies the user can choose, in minutes. Each one divides a day evenly. */
-    public static final int[] INTERVAL_MINUTES = {15, 30, 60, 120, 180, 240, 360, 720, 1440};
+    public static final int[] INTERVAL_MINUTES = {5, 10, 15, 30, 60, 120, 180, 240, 360, 720, 1440};
     public static final String[] INTERVAL_LABELS = {
+        "ప్రతి 5 నిమిషాలకు",
+        "ప్రతి 10 నిమిషాలకు",
         "ప్రతి 15 నిమిషాలకు",
         "ప్రతి అరగంటకు (30 నిమిషాలు)",
         "ప్రతి గంటకు",
