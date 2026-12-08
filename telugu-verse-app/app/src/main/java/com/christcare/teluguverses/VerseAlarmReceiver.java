@@ -32,6 +32,8 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
 
     static void notifyVerse(Context c, int i) {
         VerseScheduler.createChannel(c);
+        String lang = VerseScheduler.language(c);
+        String body = Verses.body(i, lang);
 
         Intent open = new Intent(c, MainActivity.class)
                 .putExtra(MainActivity.EXTRA_VERSE_INDEX, i)
@@ -41,7 +43,7 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
 
         Intent share = Intent.createChooser(new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, Verses.shareText(i)), "వాక్యము పంచుకోండి");
+                .putExtra(Intent.EXTRA_TEXT, Verses.shareText(i, lang)), "వాక్యము పంచుకోండి / Share");
         share.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent sharePi = PendingIntent.getActivity(c, 1, share,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -49,13 +51,13 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
         Notification n = new Notification.Builder(c, VerseScheduler.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(c.getColor(R.color.primary))
-                .setContentTitle("📖 " + Verses.reference(i))
-                .setContentText(Verses.text(i))
+                .setContentTitle("📖 " + Verses.title(i, lang))
+                .setContentText(body)
                 .setStyle(new Notification.BigTextStyle()
-                        .bigText(Verses.text(i))
-                        .setSummaryText("ఈనాటి వాక్యము"))
+                        .bigText(body)
+                        .setSummaryText(Verses.LANG_ENGLISH.equals(lang) ? "Verse for you" : "ఈనాటి వాక్యము"))
                 .setContentIntent(openPi)
-                .addAction(new Notification.Action.Builder(null, "పంచుకోండి", sharePi).build())
+                .addAction(new Notification.Action.Builder(null, Verses.LANG_ENGLISH.equals(lang) ? "Share" : "పంచుకోండి", sharePi).build())
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)

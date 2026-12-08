@@ -36,7 +36,8 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFICATIONS = 42;
 
     private int currentIndex;
-    private TextView refView, textView, statusView;
+    private TextView refView, textView, enTextView, enRefView, statusView;
+    private View divider;
     private Button exactAlarmButton, dailyTimeButton;
 
     @Override
@@ -121,6 +122,29 @@ public class MainActivity extends Activity {
         refView.setPadding(0, dp(14), 0, 0);
         card.addView(refView);
 
+        divider = new View(this);
+        divider.setBackgroundColor(getColor(R.color.accent));
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        divLp.setMargins(0, dp(16), 0, dp(16));
+        card.addView(divider, divLp);
+
+        enTextView = new TextView(this);
+        enTextView.setTextSize(19);
+        enTextView.setLineSpacing(dp(4), 1f);
+        enTextView.setTypeface(Typeface.SERIF);
+        enTextView.setTextColor(Color.parseColor("#212121"));
+        enTextView.setTextIsSelectable(true);
+        card.addView(enTextView);
+
+        enRefView = new TextView(this);
+        enRefView.setTextSize(16);
+        enRefView.setTypeface(Typeface.DEFAULT_BOLD);
+        enRefView.setTextColor(purple);
+        enRefView.setGravity(Gravity.END);
+        enRefView.setPadding(0, dp(12), 0, 0);
+        card.addView(enRefView);
+
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         root.addView(row);
@@ -150,6 +174,42 @@ public class MainActivity extends Activity {
             refreshStatus();
         });
         root.addView(enabled);
+
+        // Language
+        TextView langLabel = new TextView(this);
+        langLabel.setText("భాష / Language");
+        langLabel.setTextSize(16);
+        langLabel.setPadding(0, dp(12), 0, dp(4));
+        root.addView(langLabel);
+
+        Spinner language = new Spinner(this);
+        ArrayAdapter<String> langAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, Verses.LANG_LABELS);
+        langAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        language.setAdapter(langAdapter);
+        String curLang = VerseScheduler.language(this);
+        for (int k = 0; k < Verses.LANG_CODES.length; k++) {
+            if (Verses.LANG_CODES[k].equals(curLang)) language.setSelection(k, false);
+        }
+        GradientDrawable langBg = new GradientDrawable();
+        langBg.setColor(Color.WHITE);
+        langBg.setCornerRadius(dp(10));
+        langBg.setStroke(dp(1), purple);
+        language.setBackground(langBg);
+        language.setPadding(dp(12), dp(12), dp(12), dp(12));
+        language.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                VerseScheduler.prefs(MainActivity.this).edit()
+                        .putString(VerseScheduler.KEY_LANGUAGE, Verses.LANG_CODES[pos]).apply();
+                showVerse(currentIndex);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        root.addView(language, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         // How often
         TextView freqLabel = new TextView(this);
@@ -245,14 +305,24 @@ public class MainActivity extends Activity {
 
     private void showVerse(int i) {
         currentIndex = i;
-        textView.setText("“" + Verses.text(i) + "”");
-        refView.setText("— " + Verses.reference(i));
+        String lang = VerseScheduler.language(this);
+        boolean te = !Verses.LANG_ENGLISH.equals(lang);
+        boolean en = !Verses.LANG_TELUGU.equals(lang);
+        textView.setText("“" + Verses.teluguText(i) + "”");
+        refView.setText("— " + Verses.teluguReference(i));
+        enTextView.setText("“" + Verses.englishText(i) + "”");
+        enRefView.setText("— " + Verses.englishReference(i) + " (KJV)");
+        textView.setVisibility(te ? View.VISIBLE : View.GONE);
+        refView.setVisibility(te ? View.VISIBLE : View.GONE);
+        enTextView.setVisibility(en ? View.VISIBLE : View.GONE);
+        enRefView.setVisibility(en ? View.VISIBLE : View.GONE);
+        divider.setVisibility(te && en ? View.VISIBLE : View.GONE);
     }
 
     private void shareVerse() {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, Verses.shareText(currentIndex));
+                .putExtra(Intent.EXTRA_TEXT, Verses.shareText(currentIndex, VerseScheduler.language(this)));
         startActivity(Intent.createChooser(send, "వాక్యము పంచుకోండి"));
     }
 
