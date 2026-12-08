@@ -1,0 +1,59 @@
+# Builds the Telugu Bible Verse Android app (APK) and publishes it at:
+# https://github.com/ChristcareMarketingSolutions/Bible-Buddies/releases/tag/telugu-verse-app
+name: Telugu verse app
+
+on:
+  push:
+    branches: [main, ccr-7cf33ec8-i68qh8]
+    paths:
+      - "telugu-verse-app/**"
+      - ".github/workflows/telugu-verse-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telugu-verse-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: telugu-verse-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build the APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk ../telugu-bible-verses.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telugu-bible-verses-apk
+          path: telugu-bible-verses.apk
+
+      - name: Publish the download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: telugu-verse-app
+          name: "తెలుగు బైబిల్ వాక్యము – Android app"
+          prerelease: true
+          files: telugu-bible-verses.apk
+          body: |
+            Telugu Bible verse app: shows a random Telugu Bible verse as a notification every half hour.
+
+            **Install:** on your Android phone, tap **telugu-bible-verses.apk** below, open it and allow "Install unknown apps" when asked. Then open the app and allow notifications.
+
+            Built automatically from commit ${{ github.sha }} on ${{ github.ref_name }}.
