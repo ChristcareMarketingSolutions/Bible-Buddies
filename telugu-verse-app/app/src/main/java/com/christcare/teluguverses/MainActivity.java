@@ -223,6 +223,8 @@ public class MainActivity extends Activity {
             showVerse(VerseScheduler.prefs(this).getInt(VerseScheduler.KEY_LAST_INDEX, currentIndex));
         }));
 
+        root.addView(button("🎵 నోటిఫికేషన్ టోన్ / శబ్దం మార్చండి", v -> openToneSettings()));
+
         exactAlarmButton = button("⏰ సమయానికి రావడానికి \"Alarms & reminders\" అనుమతి ఇవ్వండి",
                 v -> openExactAlarmSettings());
         root.addView(exactAlarmButton);
@@ -308,6 +310,15 @@ public class MainActivity extends Activity {
                     "వాక్యములు రావడానికి సెట్టింగ్స్‌లో నోటిఫికేషన్లను అనుమతించండి",
                     Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Opens Android's own settings for the verse channel, where the user can pick any tone. */
+    private void openToneSettings() {
+        VerseScheduler.createChannel(this);
+        Intent i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                .putExtra(Settings.EXTRA_CHANNEL_ID, VerseScheduler.CHANNEL_ID);
+        startActivity(i);
     }
 
     private void openExactAlarmSettings() {

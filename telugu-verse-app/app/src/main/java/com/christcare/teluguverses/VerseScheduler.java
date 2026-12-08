@@ -3,10 +3,13 @@ package com.christcare.teluguverses;
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.os.Build;
 
 import java.util.Calendar;
@@ -21,7 +24,13 @@ public final class VerseScheduler {
 
     private VerseScheduler() {}
 
-    public static final String CHANNEL_ID = "verse_every_30_min";
+    /**
+     * High-importance channel: sound, vibration, heads-up pop-up and lock-screen display,
+     * like a normal message notification. (A channel's importance cannot be raised after
+     * it is created, so this replaces the earlier, quieter "verse_every_30_min" channel.)
+     */
+    public static final String CHANNEL_ID = "verse_alerts";
+    private static final String OLD_CHANNEL_ID = "verse_every_30_min";
 
     /** Frequencies the user can choose, in minutes. Each one divides a day evenly. */
     public static final int[] INTERVAL_MINUTES = {15, 30, 60, 120, 180, 240, 360, 720, 1440};
@@ -84,11 +93,27 @@ public final class VerseScheduler {
     }
 
     public static void createChannel(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        nm.deleteNotificationChannel(OLD_CHANNEL_ID);
+
         NotificationChannel ch = new NotificationChannel(
                 CHANNEL_ID, "బైబిల్ వాక్యము నోటిఫికేషన్లు",
-                NotificationManager.IMPORTANCE_DEFAULT);
+                NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("మీరు ఎంచుకున్న సమయానికి ఒక యాదృచ్ఛిక తెలుగు బైబిల్ వాక్యము");
-        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        // The phone's default notification tone, like other apps.
+        ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+        ch.enableVibration(true);
+        ch.setVibrationPattern(new long[]{0, 250, 150, 250});
+        ch.enableLights(true);
+        ch.setLightColor(0xFF6A1B9A);
+        ch.setShowBadge(true);
+        // Show the full verse on the lock screen.
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ch);
     }
 
     /**

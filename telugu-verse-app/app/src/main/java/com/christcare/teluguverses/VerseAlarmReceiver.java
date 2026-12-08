@@ -57,6 +57,10 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
                 .setContentIntent(openPi)
                 .addAction(new Notification.Action.Builder(null, "పంచుకోండి", sharePi).build())
                 .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setShowWhen(true)
+                .setWhen(System.currentTimeMillis())
                 .build();
 
         NotificationManager nm = c.getSystemService(NotificationManager.class);

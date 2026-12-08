@@ -6,6 +6,7 @@ A small native Android app that shows a **random Telugu Bible verse as a notific
 - 65 well-known verses in Telugu (Telugu Old Version wording). Edit or add verses in
   `app/src/main/java/com/christcare/teluguverses/Verses.java`.
 - **Choose the frequency** in the app: every 15 or 30 minutes, every 1, 2, 3, 4, 6 or 12 hours, or once a day at a time you pick. Verses arrive on clock slots (e.g. every 2 hours = 12:00, 2:00, 4:00 …).
+- Full, normal notifications: the phone's notification tone, vibration, a pop-up banner, and the full verse on the **lock screen** and in the notification panel. Use **🎵 నోటిఫికేషన్ టోన్ మార్చండి** in the app to pick a different tone.
 - Never the same verse twice in a row; tap it to open the verse, or **పంచుకోండి** to share it (WhatsApp etc.).
 - In-app: **మరో వాక్యము** (another verse), share, on/off switch, optional night quiet hours (10 pm – 6 am, not applied to the once-a-day verse), "send one now" test button, and the time of the next verse.
 - Keeps working after a phone restart, app update or clock change.
