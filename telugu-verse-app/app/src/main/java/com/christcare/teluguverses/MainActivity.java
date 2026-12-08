@@ -33,6 +33,7 @@ import java.util.Date;
 public class MainActivity extends Activity {
 
     public static final String EXTRA_VERSE_INDEX = "verse_index";
+    public static final String EXTRA_SHARE = "share_card";
     private static final int REQ_NOTIFICATIONS = 42;
 
     private int currentIndex;
@@ -50,6 +51,7 @@ public class MainActivity extends Activity {
         int last = VerseScheduler.prefs(this).getInt(VerseScheduler.KEY_LAST_INDEX, -1);
         Verses bible = Verses.get(this);
         showVerse(bible.valid(fromNotification >= 0 ? fromNotification : last));
+        if (savedInstanceState == null) handleShareRequest(getIntent()); // not again on rotation
 
         askNotificationPermission();
         VerseScheduler.scheduleNext(this);
@@ -60,6 +62,15 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         int i = intent.getIntExtra(EXTRA_VERSE_INDEX, -1);
         if (i >= 0) showVerse(i);
+        handleShareRequest(intent);
+    }
+
+    /** The notification's "Share" button opens the app with EXTRA_SHARE set. */
+    private void handleShareRequest(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_SHARE, false)) return;
+        getSystemService(android.app.NotificationManager.class)
+                .cancel(VerseAlarmReceiver.NOTIFICATION_ID);
+        shareVerse();
     }
 
     @Override
@@ -329,10 +340,7 @@ public class MainActivity extends Activity {
     }
 
     private void shareVerse() {
-        Intent send = new Intent(Intent.ACTION_SEND)
-                .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, Verses.get(this).shareText(currentIndex, VerseScheduler.language(this)));
-        startActivity(Intent.createChooser(send, "వాక్యము పంచుకోండి"));
+        ShareCard.share(this, currentIndex, VerseScheduler.language(this));
     }
 
     private String formatMinuteOfDay(int minuteOfDay) {

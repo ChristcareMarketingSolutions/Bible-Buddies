@@ -10,7 +10,7 @@ import android.content.Intent;
 /** Posts a random Telugu verse, then arms the alarm for the next slot at the chosen frequency. */
 public class VerseAlarmReceiver extends BroadcastReceiver {
 
-    private static final int NOTIFICATION_ID = 7;
+    static final int NOTIFICATION_ID = 7;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -41,10 +41,11 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
         PendingIntent openPi = PendingIntent.getActivity(c, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Intent share = Intent.createChooser(new Intent(Intent.ACTION_SEND)
-                .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, bible.shareText(i, lang)), "వాక్యము పంచుకోండి / Share");
-        share.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // "Share" opens the app, which draws the Bible Buddies picture card and opens the share sheet.
+        Intent share = new Intent(c, MainActivity.class)
+                .putExtra(MainActivity.EXTRA_VERSE_INDEX, i)
+                .putExtra(MainActivity.EXTRA_SHARE, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent sharePi = PendingIntent.getActivity(c, 1, share,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
