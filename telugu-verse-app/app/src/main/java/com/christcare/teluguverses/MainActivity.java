@@ -48,8 +48,8 @@ public class MainActivity extends Activity {
 
         int fromNotification = getIntent().getIntExtra(EXTRA_VERSE_INDEX, -1);
         int last = VerseScheduler.prefs(this).getInt(VerseScheduler.KEY_LAST_INDEX, -1);
-        showVerse(fromNotification >= 0 ? fromNotification
-                : (last >= 0 ? last : Verses.randomIndex(-1)));
+        Verses bible = Verses.get(this);
+        showVerse(bible.valid(fromNotification >= 0 ? fromNotification : last));
 
         askNotificationPermission();
         VerseScheduler.scheduleNext(this);
@@ -91,6 +91,14 @@ public class MainActivity extends Activity {
         heading.setTextColor(purple);
         heading.setGravity(Gravity.CENTER);
         root.addView(heading);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("మొత్తం బైబిల్ నుండి యాదృచ్ఛిక వాక్యము\nA random verse from the whole Bible (31,102 verses)");
+        subtitle.setTextSize(13);
+        subtitle.setTextColor(Color.parseColor("#666666"));
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, dp(4), 0, 0);
+        root.addView(subtitle);
 
         // Verse card
         LinearLayout card = new LinearLayout(this);
@@ -149,7 +157,7 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         root.addView(row);
         Button another = button("🔄 మరో వాక్యము", v ->
-                showVerse(Verses.randomIndex(currentIndex)));
+                showVerse(Verses.get(this).random()));
         Button share = button("📤 పంచుకోండి", v -> shareVerse());
         row.addView(another, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(share, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -308,10 +316,11 @@ public class MainActivity extends Activity {
         String lang = VerseScheduler.language(this);
         boolean te = !Verses.LANG_ENGLISH.equals(lang);
         boolean en = !Verses.LANG_TELUGU.equals(lang);
-        textView.setText("“" + Verses.teluguText(i) + "”");
-        refView.setText("— " + Verses.teluguReference(i));
-        enTextView.setText("“" + Verses.englishText(i) + "”");
-        enRefView.setText("— " + Verses.englishReference(i) + " (KJV)");
+        Verses bible = Verses.get(this);
+        textView.setText("“" + bible.teluguText(i) + "”");
+        refView.setText("— " + bible.teluguReference(i));
+        enTextView.setText("“" + bible.englishText(i) + "”");
+        enRefView.setText("— " + bible.englishReference(i) + " (KJV)");
         textView.setVisibility(te ? View.VISIBLE : View.GONE);
         refView.setVisibility(te ? View.VISIBLE : View.GONE);
         enTextView.setVisibility(en ? View.VISIBLE : View.GONE);
@@ -322,7 +331,7 @@ public class MainActivity extends Activity {
     private void shareVerse() {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, Verses.shareText(currentIndex, VerseScheduler.language(this)));
+                .putExtra(Intent.EXTRA_TEXT, Verses.get(this).shareText(currentIndex, VerseScheduler.language(this)));
         startActivity(Intent.createChooser(send, "వాక్యము పంచుకోండి"));
     }
 

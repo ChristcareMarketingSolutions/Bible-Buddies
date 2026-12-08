@@ -10,8 +10,8 @@ android {
         applicationId 'com.christcare.teluguverses'
         minSdk 26
         targetSdk 36
-        versionCode 4
-        versionName '1.3'
+        versionCode 5
+        versionName '2.0'
     }
 
     buildTypes {
@@ -24,6 +24,11 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
         encoding 'UTF-8'
+    }
+
+    // Keep the Bible text files uncompressed so a single verse can be read directly.
+    androidResources {
+        noCompress 'txt', 'idx'
     }
 
     lint {

@@ -50,7 +50,7 @@ public final class VerseScheduler {
     static final String PREFS = "verse_prefs";
     static final String KEY_ENABLED = "enabled";
     static final String KEY_QUIET_NIGHT = "quiet_night";
-    static final String KEY_LAST_INDEX = "last_index";
+    static final String KEY_LAST_INDEX = "last_verse_whole_bible";
     static final String KEY_NEXT_AT = "next_at";
     static final String KEY_INTERVAL = "interval_minutes";
     static final String KEY_LANGUAGE = "language";
