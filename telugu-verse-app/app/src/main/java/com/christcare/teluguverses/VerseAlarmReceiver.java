@@ -7,7 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Posts a random Telugu verse, then arms the alarm for the next half hour. */
+/** Posts a random Telugu verse, then arms the alarm for the next slot at the chosen frequency. */
 public class VerseAlarmReceiver extends BroadcastReceiver {
 
     private static final int NOTIFICATION_ID = 7;

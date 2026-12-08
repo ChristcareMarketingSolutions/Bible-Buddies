@@ -2,6 +2,7 @@ package com.christcare.teluguverses;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -14,17 +15,21 @@ import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.text.DateFormat;
+import java.util.Calendar;
 import java.util.Date;
 
-/** Shows a verse, and lets the user switch the half-hourly verse notifications on or off. */
+/** Shows a verse, and lets the user choose how often verse notifications come. */
 public class MainActivity extends Activity {
 
     public static final String EXTRA_VERSE_INDEX = "verse_index";
@@ -32,7 +37,7 @@ public class MainActivity extends Activity {
 
     private int currentIndex;
     private TextView refView, textView, statusView;
-    private Button exactAlarmButton;
+    private Button exactAlarmButton, dailyTimeButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,7 +140,7 @@ public class MainActivity extends Activity {
         root.addView(settings);
 
         Switch enabled = new Switch(this);
-        enabled.setText("ప్రతి అరగంటకు (30 నిమిషాలకు) ఒక వాక్యము పంపు");
+        enabled.setText("వాక్యము నోటిఫికేషన్లు పంపు");
         enabled.setTextSize(16);
         enabled.setPadding(0, dp(10), 0, dp(10));
         enabled.setChecked(VerseScheduler.isEnabled(this));
@@ -145,6 +150,54 @@ public class MainActivity extends Activity {
             refreshStatus();
         });
         root.addView(enabled);
+
+        // How often
+        TextView freqLabel = new TextView(this);
+        freqLabel.setText("ఎంత తరచుగా వాక్యము రావాలి?");
+        freqLabel.setTextSize(16);
+        freqLabel.setPadding(0, dp(12), 0, dp(4));
+        root.addView(freqLabel);
+
+        Spinner frequency = new Spinner(this);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, VerseScheduler.INTERVAL_LABELS);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        frequency.setAdapter(adapter);
+        int current = VerseScheduler.intervalMinutes(this);
+        for (int k = 0; k < VerseScheduler.INTERVAL_MINUTES.length; k++) {
+            if (VerseScheduler.INTERVAL_MINUTES[k] == current) frequency.setSelection(k, false);
+        }
+        GradientDrawable spinnerBg = new GradientDrawable();
+        spinnerBg.setColor(Color.WHITE);
+        spinnerBg.setCornerRadius(dp(10));
+        spinnerBg.setStroke(dp(1), purple);
+        frequency.setBackground(spinnerBg);
+        frequency.setPadding(dp(12), dp(12), dp(12), dp(12));
+        frequency.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                int minutes = VerseScheduler.INTERVAL_MINUTES[pos];
+                if (minutes == VerseScheduler.intervalMinutes(MainActivity.this)) {
+                    refreshStatus();
+                    return;
+                }
+                VerseScheduler.prefs(MainActivity.this).edit()
+                        .putInt(VerseScheduler.KEY_INTERVAL, minutes).apply();
+                VerseScheduler.scheduleNext(MainActivity.this);
+                refreshStatus();
+                Toast.makeText(MainActivity.this,
+                        VerseScheduler.intervalLabel(minutes) + " ఒక వాక్యము వస్తుంది",
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        root.addView(frequency, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        dailyTimeButton = button("", v -> pickDailyTime());
+        root.addView(dailyTimeButton);
 
         Switch quiet = new Switch(this);
         quiet.setText("రాత్రి 10 నుండి ఉదయం 6 వరకు నిశ్శబ్దం");
@@ -201,14 +254,36 @@ public class MainActivity extends Activity {
         startActivity(Intent.createChooser(send, "వాక్యము పంచుకోండి"));
     }
 
+    private String formatMinuteOfDay(int minuteOfDay) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, minuteOfDay / 60);
+        cal.set(Calendar.MINUTE, minuteOfDay % 60);
+        return DateFormat.getTimeInstance(DateFormat.SHORT).format(cal.getTime());
+    }
+
+    private void pickDailyTime() {
+        int m = VerseScheduler.dailyMinute(this);
+        new TimePickerDialog(this, (picker, hour, minute) -> {
+            VerseScheduler.prefs(this).edit()
+                    .putInt(VerseScheduler.KEY_DAILY_MINUTE, hour * 60 + minute).apply();
+            VerseScheduler.scheduleNext(this);
+            refreshStatus();
+        }, m / 60, m % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
+    }
+
     private void refreshStatus() {
+        boolean daily = VerseScheduler.intervalMinutes(this) == 1440;
+        dailyTimeButton.setVisibility(daily ? View.VISIBLE : View.GONE);
+        dailyTimeButton.setText("🕖 రోజువారీ వాక్యము సమయం: "
+                + formatMinuteOfDay(VerseScheduler.dailyMinute(this)) + " (మార్చండి)");
         if (!VerseScheduler.isEnabled(this)) {
             statusView.setText("నోటిఫికేషన్లు ఆపివేయబడ్డాయి.");
         } else {
             long next = VerseScheduler.prefs(this).getLong(VerseScheduler.KEY_NEXT_AT, 0);
             String time = next > 0
                     ? DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(next)) : "—";
-            statusView.setText("తదుపరి వాక్యము: " + time);
+            statusView.setText(VerseScheduler.intervalLabel(VerseScheduler.intervalMinutes(this))
+                    + " ఒక వాక్యము\nతదుపరి వాక్యము: " + time);
         }
         boolean needExact = VerseScheduler.isEnabled(this) && !VerseScheduler.canUseExactAlarms(this);
         exactAlarmButton.setVisibility(needExact ? View.VISIBLE : View.GONE);

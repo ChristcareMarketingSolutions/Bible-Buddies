@@ -52,7 +52,7 @@ jobs:
           prerelease: true
           files: telugu-bible-verses.apk
           body: |
-            Telugu Bible verse app: shows a random Telugu Bible verse as a notification every half hour.
+            Telugu Bible verse app: shows a random Telugu Bible verse as a notification at the frequency you choose (every 15 min to once a day; every half hour by default).
 
             **Install:** on your Android phone, tap **telugu-bible-verses.apk** below, open it and allow "Install unknown apps" when asked. Then open the app and allow notifications.
 

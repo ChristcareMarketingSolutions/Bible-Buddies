@@ -12,22 +12,40 @@ import android.os.Build;
 import java.util.Calendar;
 
 /**
- * Arms one alarm for the next half-hour mark on the clock (xx:00 or xx:30).
+ * Arms one alarm for the next slot on the clock for the chosen frequency
+ * (e.g. every 30 minutes = xx:00 and xx:30; every 2 hours = 00:00, 02:00, 04:00 ...).
  * Each time it fires, VerseAlarmReceiver posts a verse and arms the next one,
- * so the chain keeps going every 30 minutes, including in Doze mode.
+ * so the chain keeps going, including in Doze mode.
  */
 public final class VerseScheduler {
 
     private VerseScheduler() {}
 
     public static final String CHANNEL_ID = "verse_every_30_min";
-    public static final long HALF_HOUR_MS = 30L * 60L * 1000L;
+
+    /** Frequencies the user can choose, in minutes. Each one divides a day evenly. */
+    public static final int[] INTERVAL_MINUTES = {15, 30, 60, 120, 180, 240, 360, 720, 1440};
+    public static final String[] INTERVAL_LABELS = {
+        "ప్రతి 15 నిమిషాలకు",
+        "ప్రతి అరగంటకు (30 నిమిషాలు)",
+        "ప్రతి గంటకు",
+        "ప్రతి 2 గంటలకు",
+        "ప్రతి 3 గంటలకు",
+        "ప్రతి 4 గంటలకు",
+        "ప్రతి 6 గంటలకు",
+        "ప్రతి 12 గంటలకు (అర్ధరాత్రి 12, మధ్యాహ్నం 12)",
+        "రోజుకు ఒకసారి (ఎంచుకున్న సమయానికి)",
+    };
+    public static final int DEFAULT_INTERVAL = 30;
 
     static final String PREFS = "verse_prefs";
     static final String KEY_ENABLED = "enabled";
     static final String KEY_QUIET_NIGHT = "quiet_night";
     static final String KEY_LAST_INDEX = "last_index";
     static final String KEY_NEXT_AT = "next_at";
+    static final String KEY_INTERVAL = "interval_minutes";
+    static final String KEY_DAILY_MINUTE = "daily_minute_of_day";
+    static final int DEFAULT_DAILY_MINUTE = 7 * 60; // 7:00 am
 
     /** Night quiet hours (when switched on): 22:00 to 06:00. */
     static final int QUIET_FROM_HOUR = 22;
@@ -47,28 +65,59 @@ public final class VerseScheduler {
         return prefs(c).getBoolean(KEY_QUIET_NIGHT, false);
     }
 
+    public static int intervalMinutes(Context c) {
+        int m = prefs(c).getInt(KEY_INTERVAL, DEFAULT_INTERVAL);
+        for (int v : INTERVAL_MINUTES) if (v == m) return m;
+        return DEFAULT_INTERVAL;
+    }
+
+    /** For the once-a-day option: the time of day, in minutes after midnight. */
+    public static int dailyMinute(Context c) {
+        return prefs(c).getInt(KEY_DAILY_MINUTE, DEFAULT_DAILY_MINUTE);
+    }
+
+    public static String intervalLabel(int minutes) {
+        for (int k = 0; k < INTERVAL_MINUTES.length; k++) {
+            if (INTERVAL_MINUTES[k] == minutes) return INTERVAL_LABELS[k];
+        }
+        return minutes + " నిమిషాలకు";
+    }
+
     public static void createChannel(Context c) {
         NotificationChannel ch = new NotificationChannel(
-                CHANNEL_ID, "ప్రతి అరగంటకు బైబిల్ వాక్యము",
+                CHANNEL_ID, "బైబిల్ వాక్యము నోటిఫికేషన్లు",
                 NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("ప్రతి 30 నిమిషాలకు ఒక యాదృచ్ఛిక తెలుగు బైబిల్ వాక్యము");
+        ch.setDescription("మీరు ఎంచుకున్న సమయానికి ఒక యాదృచ్ఛిక తెలుగు బైబిల్ వాక్యము");
         c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
     }
 
-    /** Time of the next xx:00 or xx:30, strictly in the future. */
-    static long nextHalfHour(long now) {
+    /**
+     * The next clock slot strictly after {@code now}: a multiple of {@code interval}
+     * minutes counted from {@code offset} minutes after midnight.
+     */
+    static long nextSlot(long now, int interval, int offset) {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(now);
+        int minuteNow = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
-        int m = cal.get(Calendar.MINUTE);
-        if (m < 30) {
-            cal.set(Calendar.MINUTE, 30);
-        } else {
-            cal.set(Calendar.MINUTE, 0);
-            cal.add(Calendar.HOUR_OF_DAY, 1);
+        int slot = offset % interval;
+        while (slot <= minuteNow) slot += interval;
+        if (slot >= 24 * 60) {
+            // Roll over to the first slot of tomorrow.
+            cal.add(Calendar.DAY_OF_MONTH, 1);
+            slot = offset % interval;
         }
+        cal.add(Calendar.MINUTE, slot);
         return cal.getTimeInMillis();
+    }
+
+    static long nextSlot(Context c, long now) {
+        int interval = intervalMinutes(c);
+        int offset = interval == 1440 ? dailyMinute(c) : 0;
+        return nextSlot(now, interval, offset);
     }
 
     static boolean inQuietHours(long when) {
@@ -89,7 +138,7 @@ public final class VerseScheduler {
         return c.getSystemService(AlarmManager.class).canScheduleExactAlarms();
     }
 
-    /** Arms the next half-hourly alarm (or cancels it if notifications are switched off). */
+    /** Arms the next verse alarm (or cancels it if notifications are switched off). */
     public static void scheduleNext(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent pi = alarmIntent(c);
@@ -98,9 +147,10 @@ public final class VerseScheduler {
             prefs(c).edit().remove(KEY_NEXT_AT).apply();
             return;
         }
-        long at = nextHalfHour(System.currentTimeMillis());
-        if (isQuietNight(c)) {
-            while (inQuietHours(at)) at += HALF_HOUR_MS;
+        long at = nextSlot(c, System.currentTimeMillis());
+        // Quiet hours do not apply to the once-a-day verse: the user picked its time.
+        if (isQuietNight(c) && intervalMinutes(c) < 1440) {
+            for (int guard = 0; guard < 200 && inQuietHours(at); guard++) at = nextSlot(c, at);
         }
         if (canUseExactAlarms(c)) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
