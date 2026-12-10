@@ -1,12 +1,12 @@
 # Keeps the "Check out our latest Short Bible Story" boxes up to date.
-# Every 3 hours it reads the YouTube channel's newest Shorts (tools/update-reels.py)
+# Every 20 minutes it reads the YouTube channel's newest Shorts (tools/update-reels.py)
 # and, only when there is a new reel, saves js/latest-reels.json to main, which
 # republishes the site. Run it by hand from the Actions tab: "Latest YouTube reels" → Run workflow.
 name: Latest YouTube reels
 
 on:
   schedule:
-    - cron: "23 */3 * * *"
+    - cron: "7,27,47 * * * *"   # every 20 minutes (GitHub may start a run a few minutes late)
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add js/latest-reels.json
           git commit -m "Latest YouTube reels"
+          git pull --rebase --quiet   # in case the site changed while this ran
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
