@@ -1,6 +1,6 @@
 /* =====================================================================
    BIBLE BUDDIES — reels.js
-   "Check out our latest reel": the newest Shorts from our YouTube channel.
+   "Check out our latest Short Bible Story": the newest Shorts from our YouTube channel.
    The list lives in js/latest-reels.json, which a GitHub robot refreshes
    every few hours (.github/workflows/latest-reels.yml), so a new reel shows
    up here by itself. Reels play in a frame on our own page.
@@ -29,7 +29,7 @@
     modal.className = "modal reel-modal"; modal.id = "reel-modal";
     modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "reel-title");
     modal.innerHTML = `<div class="modal-box reel-box">
-        <button class="modal-close" aria-label="Close reel">✕</button>
+        <button class="modal-close" aria-label="Close story">✕</button>
         <div class="reel-frame"><div class="vs-shield" aria-hidden="true"></div></div>
         <h2 id="reel-title" class="reel-title"></h2>
         <div class="reel-actions">
@@ -49,7 +49,7 @@
     titleEl.textContent = r.title;
     modal.querySelector("[data-reel-sub]").href = channel + "?sub_confirmation=1";
     modal.querySelector("[data-reel-share]").onclick = () =>
-      bbShare({ url: watchUrl(r.id), title: r.title, text: "Watch this Bible Buddies reel: " + r.title });
+      bbShare({ url: watchUrl(r.id), title: r.title, text: "Watch this Short Bible Story from Bible Buddies: " + r.title });
     frame.querySelectorAll("iframe").forEach(f => f.remove());
     const f = document.createElement("iframe");
     f.src = `https://www.youtube-nocookie.com/embed/${r.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
@@ -81,7 +81,7 @@
       box.innerHTML = `<div class="reel-feature">
           <div class="reel-lead">${card(first, true)}</div>
           <div class="reel-side">
-            <p class="reel-kicker">🎬 Check out our latest reel!</p>
+            <p class="reel-kicker">🎬 Check out our latest Short Bible Story!</p>
             <p class="reel-lead-title">${esc(first.title)}</p>
             ${rest.length ? `<div class="reel-more">${rest.slice(0, 3).map(r => card(r)).join("")}</div>` : ""}
             ${sub}
