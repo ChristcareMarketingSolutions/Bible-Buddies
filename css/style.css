@@ -1089,3 +1089,39 @@ img, video, canvas { max-width: 100%; }
 .vs-share:hover, .vs-share:focus-visible { background: var(--sun); }
 .vs-share-inline { font: inherit; font-size: 0.85rem; font-weight: 800; margin-left: 0.5rem; padding: 0.2rem 0.7rem; border-radius: 999px;
   border: 2px solid var(--sky-deep); background: var(--white); color: var(--sky-deep); cursor: pointer; vertical-align: middle; }
+
+/* ===== Latest YouTube reels (js/reels.js) ===== */
+.reel-section { background: linear-gradient(180deg, #F3EEFC 0%, var(--cream) 100%); }
+.reel-card { width: 100%; display: flex; flex-direction: column; gap: 0.45rem; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.reel-thumb { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--grape-deep);
+  border: var(--border); box-shadow: var(--shadow-soft); transition: transform var(--t-fast); }
+.reel-card:hover .reel-thumb, .reel-card:focus-visible .reel-thumb { transform: translateY(-4px) rotate(-1deg); }
+.reel-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reel-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
+  display: grid; place-items: center; padding-left: 4px; font-size: 1.5rem; color: var(--white); background: rgba(232, 72, 72, 0.92); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+.reel-new { position: absolute; top: 10px; left: 10px; background: var(--sun); color: var(--ink); font-weight: 900; font-size: 0.8rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); }
+.reel-name { font-weight: 700; font-size: 0.9rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.reel-feature { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 1.6rem; align-items: center; max-width: 900px; margin: 0 auto; }
+.reel-lead .reel-big .reel-name { display: none; }
+.reel-big .reel-play { width: 76px; height: 76px; font-size: 2rem; }
+.reel-kicker { font-family: var(--font-head); font-size: 1.6rem; color: var(--grape-deep); margin: 0 0 0.3rem; }
+.reel-lead-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 1rem; }
+.reel-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 1.1rem; max-width: 420px; }
+.reel-more .reel-name { font-size: 0.8rem; }
+.reel-more .reel-play { width: 40px; height: 40px; font-size: 1rem; }
+.reel-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-bottom: 1.4rem; }
+.reel-row .reel-card { width: 170px; }
+.reel-row .reel-play { width: 46px; height: 46px; font-size: 1.15rem; }
+.reel-box { max-width: 420px; padding: 1rem 1rem 1.2rem; }
+.reel-frame { position: relative; clear: both; aspect-ratio: 9 / 16; max-height: 72vh; margin: 0.6rem auto 0; background: #000; border-radius: var(--radius); overflow: hidden; }
+.reel-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.reel-title { font-size: 1.05rem; margin: 0.8rem 0 0.6rem; color: var(--grape-deep); }
+.reel-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.btn-sm { padding: 0.45rem 1rem; font-size: 0.95rem; }
+@media (max-width: 700px) {
+  .reel-feature { grid-template-columns: 1fr; text-align: center; gap: 1rem; }
+  .reel-lead { max-width: 240px; margin: 0 auto; width: 100%; }
+  .reel-more { margin: 0 auto 1.1rem; text-align: left; }
+  .reel-kicker { font-size: 1.35rem; }
+  .reel-row .reel-card { width: calc(50% - 0.5rem); }
+}
