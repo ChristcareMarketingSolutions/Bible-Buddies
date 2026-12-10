@@ -1118,6 +1118,8 @@ img, video, canvas { max-width: 100%; }
 .reel-title { font-size: 1.05rem; margin: 0.8rem 0 0.6rem; color: var(--grape-deep); }
 .reel-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .btn-sm { padding: 0.45rem 1rem; font-size: 0.95rem; }
+.reel-yt { margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+.reel-yt a { font-weight: 800; color: var(--sky-deep); }
 @media (max-width: 700px) {
   .reel-feature { grid-template-columns: 1fr; text-align: center; gap: 1rem; }
   .reel-lead { max-width: 240px; margin: 0 auto; width: 100%; }
