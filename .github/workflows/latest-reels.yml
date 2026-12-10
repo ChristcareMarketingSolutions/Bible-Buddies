@@ -1,0 +1,49 @@
+# Keeps the "Check out our latest reel" boxes up to date.
+# Every 3 hours it reads the YouTube channel's newest Shorts (tools/update-reels.py)
+# and, only when there is a new reel, saves js/latest-reels.json to main, which
+# republishes the site. Run it by hand from the Actions tab: "Latest YouTube reels" → Run workflow.
+name: Latest YouTube reels
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: latest-reels
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the newest reels
+        run: python3 tools/update-reels.py
+
+      - name: Save and publish when there is a new reel
+        id: save
+        run: |
+          if git diff --quiet -- js/latest-reels.json; then
+            echo "No new reels."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/latest-reels.json
+          git commit -m "Latest YouTube reels"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Ask GitHub Pages to rebuild
+        if: steps.save.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
