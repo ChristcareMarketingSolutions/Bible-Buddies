@@ -36,6 +36,7 @@
           <button type="button" class="btn btn-ghost btn-sm" data-reel-share>📤 Share</button>
           <a class="btn btn-coral btn-sm" data-reel-sub target="_blank" rel="noopener">▶ Subscribe</a>
         </div>
+        <p class="reel-yt">Not playing? <a data-reel-yt target="_blank" rel="noopener">Watch it on YouTube</a></p>
       </div>`;
     document.body.append(modal);
     frame = modal.querySelector(".reel-frame"); titleEl = modal.querySelector(".reel-title");
@@ -48,12 +49,14 @@
     lastFocus = document.activeElement;
     titleEl.textContent = r.title;
     modal.querySelector("[data-reel-sub]").href = channel + "?sub_confirmation=1";
+    modal.querySelector("[data-reel-yt]").href = watchUrl(r.id);
     modal.querySelector("[data-reel-share]").onclick = () =>
       bbShare({ url: watchUrl(r.id), title: r.title, text: "Watch this Short Bible Story from Bible Buddies: " + r.title });
     frame.querySelectorAll("iframe").forEach(f => f.remove());
     const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${r.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-    f.title = r.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    f.src = bbVideo(watchUrl(r.id)).embed; f.title = r.title + " (video)";
+    f.referrerPolicy = "strict-origin-when-cross-origin";   // YouTube refuses to play an embed that doesn't say which site it is on
+    f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media"; f.setAttribute("allowfullscreen", "");
     frame.prepend(f);
     if (typeof bbStopSpeaking === "function") bbStopSpeaking();
     modal.classList.add("open");
