@@ -1,4 +1,4 @@
-# Keeps the "Check out our latest reel" boxes up to date.
+# Keeps the "Check out our latest Short Bible Story" boxes up to date.
 # Every 3 hours it reads the YouTube channel's newest Shorts (tools/update-reels.py)
 # and, only when there is a new reel, saves js/latest-reels.json to main, which
 # republishes the site. Run it by hand from the Actions tab: "Latest YouTube reels" → Run workflow.
