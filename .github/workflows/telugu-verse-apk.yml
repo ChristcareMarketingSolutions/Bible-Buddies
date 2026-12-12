@@ -48,7 +48,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: telugu-verse-app
-          name: "తెలుగు బైబిల్ వాక్యము – Android app"
+          name: "God's Prompt – Android app"
           prerelease: true
           files: telugu-bible-verses.apk
           body: |

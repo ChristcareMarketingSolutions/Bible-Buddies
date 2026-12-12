@@ -24,7 +24,7 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
 
     /** Picks a purely random verse (from the selected complete verses), remembers it, and shows it. */
     public static void showRandomVerse(Context c) {
-        int i = Verses.get(c).random();
+        int i = Verses.get(c).random(VerseScheduler.kinds(c));
         VerseScheduler.prefs(c).edit().putInt(VerseScheduler.KEY_LAST_INDEX, i).apply();
         notifyVerse(c, i);
     }

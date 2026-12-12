@@ -1,4 +1,4 @@
-# తెలుగు బైబిల్ వాక్యము (Telugu + English Bible Verse app)
+# God's Prompt (Telugu + English Bible verse app)
 
 A small native Android app that shows a **random Bible verse in Telugu and/or English (KJV) as a notification** at a frequency you choose (every half hour by default, on the clock: xx:00 and xx:30).
 
@@ -8,6 +8,15 @@ A small native Android app that shows a **random Bible verse in Telugu and/or En
   their own — verses that are complete sentences in both Telugu and English. All kinds of verses are included
   (promises, blessings, warnings, commands, proverbs, prophecy, history); only mid-sentence fragments, very short
   pieces, genealogies and lists of names are left out. Any verse can come again.
+- **Verse types** — tick one or any combination:
+  - 🙏 **Blessings & promises** (407 verses)
+  - ⚠️ **Warnings** (763)
+  - 🧭 **Directions** — commands and godly instructions (491)
+  - 📖 **All Bible verses** — all 15,535 complete verses (unticks the three above)
+
+  The three kinds are sorted automatically from the KJV wording by `select_kinds` in `tools/build_bible.py`
+  (story books, Job's friends' speeches, Song of Solomon and ritual law are left to "All Bible verses").
+  Default: Blessings + Warnings + Directions.
 - **App language is English**; the verses follow the verse-language setting.
 - **Verse language**: Telugu + English (default), Telugu only, or English only.
 - **Choose the frequency**: every 5, 10, 15 or 30 minutes, every 1, 2, 3, 4, 6 or 12 hours, or once a day at a time you pick. Verses arrive on clock slots (e.g. every 2 hours = 12:00, 2:00, 4:00 …).

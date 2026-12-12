@@ -56,6 +56,7 @@ public final class VerseScheduler {
     static final String KEY_NEXT_AT = "next_at";
     static final String KEY_INTERVAL = "interval_minutes";
     static final String KEY_LANGUAGE = "language";
+    static final String KEY_KINDS = "verse_kinds";
     static final String KEY_DAILY_MINUTE = "daily_minute_of_day";
     static final int DEFAULT_DAILY_MINUTE = 7 * 60; // 7:00 am
 
@@ -75,6 +76,26 @@ public final class VerseScheduler {
 
     public static boolean isQuietNight(Context c) {
         return prefs(c).getBoolean(KEY_QUIET_NIGHT, false);
+    }
+
+    /**
+     * The ticked verse kinds: any of Verses.KINDS, or just Verses.KIND_ALL.
+     * Default: blessings + warnings + directions.
+     */
+    public static java.util.Set<String> kinds(Context c) {
+        java.util.Set<String> saved = prefs(c).getStringSet(KEY_KINDS, null);
+        java.util.Set<String> out = new java.util.HashSet<>();
+        if (saved == null) {
+            out.addAll(java.util.Arrays.asList(Verses.KINDS));
+        } else {
+            out.addAll(saved);
+        }
+        if (out.isEmpty()) out.add(Verses.KIND_ALL);
+        return out;
+    }
+
+    public static void setKinds(Context c, java.util.Set<String> kinds) {
+        prefs(c).edit().putStringSet(KEY_KINDS, new java.util.HashSet<>(kinds)).apply();
     }
 
     /** Verses.LANG_BOTH (default), LANG_TELUGU or LANG_ENGLISH. */

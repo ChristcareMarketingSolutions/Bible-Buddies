@@ -96,21 +96,12 @@ public class MainActivity extends Activity {
         root.setPadding(dp(20), dp(20), dp(20), dp(28));
 
         TextView heading = new TextView(this);
-        heading.setText("✝ God's Word");
+        heading.setText("✝ God's Prompt");
         heading.setTextSize(24);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setTextColor(purple);
         heading.setGravity(Gravity.CENTER);
         root.addView(heading);
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("A random verse from across the Bible ("
-                + String.format(java.util.Locale.US, "%,d", Verses.get(this).selectedCount()) + " complete verses)");
-        subtitle.setTextSize(13);
-        subtitle.setTextColor(Color.parseColor("#666666"));
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, dp(4), 0, 0);
-        root.addView(subtitle);
 
         // Verse card
         LinearLayout card = new LinearLayout(this);
@@ -169,7 +160,7 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         root.addView(row);
         Button another = button("🔄 Another verse", v ->
-                showVerse(Verses.get(this).random()));
+                showVerse(Verses.get(this).random(VerseScheduler.kinds(this))));
         Button share = button("📤 Share", v -> shareVerse());
         row.addView(another, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(share, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -194,6 +185,14 @@ public class MainActivity extends Activity {
             refreshStatus();
         });
         root.addView(enabled);
+
+        // Kinds of verses: tick one or any combination, or "All Bible verses"
+        TextView kindLabel = new TextView(this);
+        kindLabel.setText("Verse types (tick one or more)");
+        kindLabel.setTextSize(16);
+        kindLabel.setPadding(0, dp(12), 0, dp(4));
+        root.addView(kindLabel);
+        buildKindBoxes(root);
 
         // Language
         TextView langLabel = new TextView(this);
@@ -312,6 +311,51 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
+    }
+
+    private final java.util.Map<String, android.widget.CheckBox> kindBoxes = new java.util.LinkedHashMap<>();
+    private boolean updatingKinds;
+
+    private void buildKindBoxes(LinearLayout root) {
+        Verses bible = Verses.get(this);
+        String[][] items = {
+            {Verses.KIND_BLESSINGS, "🙏 Blessings & promises"},
+            {Verses.KIND_WARNINGS, "⚠️ Warnings"},
+            {Verses.KIND_DIRECTIONS, "🧭 Directions (commands & instructions)"},
+            {Verses.KIND_ALL, "📖 All Bible verses"},
+        };
+        java.util.Set<String> chosen = VerseScheduler.kinds(this);
+        for (String[] it : items) {
+            android.widget.CheckBox cb = new android.widget.CheckBox(this);
+            cb.setText(it[1] + "  (" + String.format(java.util.Locale.US, "%,d", bible.kindCount(it[0])) + ")");
+            cb.setTextSize(16);
+            cb.setChecked(chosen.contains(it[0]));
+            final String kind = it[0];
+            cb.setOnCheckedChangeListener((b, on) -> onKindToggled(kind, on));
+            kindBoxes.put(kind, cb);
+            root.addView(cb);
+        }
+    }
+
+    /** "All Bible verses" and the three kinds exclude each other; nothing ticked falls back to All. */
+    private void onKindToggled(String kind, boolean on) {
+        if (updatingKinds) return;
+        updatingKinds = true;
+        if (on && Verses.KIND_ALL.equals(kind)) {
+            for (String k : Verses.KINDS) kindBoxes.get(k).setChecked(false);
+        } else if (on) {
+            kindBoxes.get(Verses.KIND_ALL).setChecked(false);
+        }
+        java.util.Set<String> chosen = new java.util.HashSet<>();
+        for (java.util.Map.Entry<String, android.widget.CheckBox> e : kindBoxes.entrySet()) {
+            if (e.getValue().isChecked()) chosen.add(e.getKey());
+        }
+        if (chosen.isEmpty()) {
+            kindBoxes.get(Verses.KIND_ALL).setChecked(true);
+            chosen.add(Verses.KIND_ALL);
+        }
+        updatingKinds = false;
+        VerseScheduler.setKinds(this, chosen);
     }
 
     private Button button(String label, View.OnClickListener l) {

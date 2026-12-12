@@ -11,6 +11,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.List;
 
 /**
@@ -27,6 +32,13 @@ public final class Verses {
     public static final String LANG_ENGLISH = "en";
 
     public static final String[] LANG_CODES = {LANG_BOTH, LANG_TELUGU, LANG_ENGLISH};
+    /** Kinds of verses the user can tick (any combination), or KIND_ALL. */
+    public static final String KIND_ALL = "all";
+    public static final String KIND_BLESSINGS = "blessings";
+    public static final String KIND_WARNINGS = "warnings";
+    public static final String KIND_DIRECTIONS = "directions";
+    public static final String[] KINDS = {KIND_BLESSINGS, KIND_WARNINGS, KIND_DIRECTIONS};
+
     public static final String[] LANG_LABELS = {
         "Telugu + English (KJV)",
         "Telugu only",
@@ -46,6 +58,10 @@ public final class Verses {
     private final int[] enOffsets;
     /** Verses that read on their own in both languages (bible/selected.idx); notifications pick from these. */
     private final int[] selected;
+    /** Blessings / warnings / directions lists (bible/<kind>.idx), sorted out by tools/build_bible.py. */
+    private final Map<String, int[]> kinds = new HashMap<>();
+    private String poolKey;
+    private int[] pool;
     private final List<String> teBooks = new ArrayList<>();
     private final List<String> enBooks = new ArrayList<>();
     /** For each book, the global index of the first verse of each chapter, plus the end. */
@@ -58,6 +74,7 @@ public final class Verses {
             teOffsets = readOffsets("bible/te.idx");
             enOffsets = readOffsets("bible/en.idx");
             selected = readOffsets("bible/selected.idx");
+            for (String k : KINDS) kinds.put(k, readOffsets("bible/" + k + ".idx"));
             int start = 0;
             List<Integer> starts = new ArrayList<>();
             try (BufferedReader r = new BufferedReader(new InputStreamReader(
@@ -131,12 +148,37 @@ public final class Verses {
     /** Number of verses notifications choose from. */
     public int selectedCount() { return selected.length; }
 
-    /**
-     * A purely random verse from the selected verses (complete sentences in both languages,
-     * from all over the Bible: promises, warnings, teaching, history...). Any verse can come again.
-     */
+    /** Number of verses of one kind (KIND_ALL = all complete verses). */
+    public int kindCount(String kind) {
+        if (KIND_ALL.equals(kind)) return selected.length;
+        int[] k = kinds.get(kind);
+        return k == null ? 0 : k.length;
+    }
+
+    /** A purely random verse from all complete verses. Any verse can come again. */
     public int random() {
         return selected.length > 0 ? selected[RANDOM.nextInt(selected.length)] : RANDOM.nextInt(count());
+    }
+
+    /**
+     * A purely random verse from the ticked kinds (blessings, warnings, directions, in any
+     * combination). KIND_ALL, or nothing ticked, means all complete verses. Repeats can happen.
+     */
+    public synchronized int random(Collection<String> chosen) {
+        if (chosen == null || chosen.isEmpty() || chosen.contains(KIND_ALL)) return random();
+        String key = String.join(",", new java.util.TreeSet<>(chosen));
+        if (!key.equals(poolKey)) {
+            Set<Integer> union = new LinkedHashSet<>();
+            for (String k : chosen) {
+                int[] list = kinds.get(k);
+                if (list != null) for (int i : list) union.add(i);
+            }
+            pool = new int[union.size()];
+            int n = 0;
+            for (int i : union) pool[n++] = i;
+            poolKey = key;
+        }
+        return pool.length > 0 ? pool[RANDOM.nextInt(pool.length)] : random();
     }
 
     /** Returns i if it is a valid verse number, otherwise a random verse. */

@@ -15,6 +15,8 @@ Output, all in canonical verse order (31,102 verses, Genesis 1:1 = 0):
   selected.idx      big-endian int32 numbers of the verses the app picks from at random:
                     verses that are complete sentences in BOTH Telugu and English (see
                     select_standalone), so no verse starts or stops mid-sentence
+  blessings.idx / warnings.idx / directions.idx
+                    subsets of selected.idx sorted by kind (select_kinds); a verse can be in more than one
 
 Run:  python3 tools/build_bible.py   (from the telugu-verse-app folder)
 """
@@ -144,6 +146,81 @@ def select_standalone(te_lines, en_lines, chapter_first):
     return out
 
 
+def _r(p):
+    return re.compile(p, re.I)
+
+
+# --- "Blessings, warnings & directions": sorted automatically from the KJV wording ----------
+NARRATIVE = _r(r"\bcame to pass\b|\bthen came\b|^(and|then|so|now)\s+(he|she|they|it|there|[A-Z][a-z]+)\s+"
+               r"(went|came|took|sent|smote|slew|departed|returned|pitched|fled|arose|rose|gathered|brought|"
+               r"built|reigned|died|begat|answered|spake|said)\b")
+DARK = _r(r"\b(destroy\w*|curse\w*|wrath|sword|perish\w*|burn\w*|slay|slain|consume\w*|desolat\w*|punish\w*|"
+          r"woe|evil|wicked\w*|death|die|dead|famine|pestilence|enem\w+|fire|hell|fool\w*|abomination\w*|"
+          r"vengeance|anger|fury|iniquit\w+|transgress\w*|sin|sins|sinners?|no mercy|faileth|mercy seat|"
+          r"adversar\w+|spear|bow)\b")
+RITUAL = _r(r"\b(offering\w*|altar\w*|tabernacle|cubits?|shekels?|sacrific\w+|priests?|ephod|unleavened|"
+            r"bullocks?|rams?|goats?|leprosy|leper|plague|curtains?|boards|sockets|candlestick|incense|burnt|"
+            r"blood|fat|kidneys|caul|oblation|holy place|vail|breastplate|garments?)\b")
+BLESSINGS = _r(r"\b(bless\w*|happy is|happy are|promise\w*|everlasting life|eternal life|fear not|"
+               r"be not afraid|be not dismayed|his mercy endureth|lovingkindness|his mercy|thy mercy|grace be|"
+               r"peace be|shall be saved|shall live|shall prosper|shall inherit|shall be filled|"
+               r"shall be comforted|shall be satisfied|shall not want|shall be delivered|shall be healed|"
+               r"dwell safely|shall not be (moved|ashamed|confounded|forsaken)|never leave thee|"
+               r"not forsake thee|my shepherd|my light|my strength|my refuge|my rock|my salvation|my portion|"
+               r"my helper|my keeper|my shield|my fortress|my deliverer|our refuge|our help|"
+               r"I will (bless|give (thee|you|unto)|be with|help|strengthen|uphold|deliver|save|heal|keep|"
+               r"guide|teach|comfort|redeem|forgive|pour|restore|lead|gather|have mercy|give you rest|never)|"
+               r"he shall (give|deliver|save|keep|sustain|direct|cover|bless|redeem|strengthen|preserve|feed|"
+               r"guide|wipe)|the LORD (is|shall be) (thy|my|our) |rest unto|good gift|gift of God|"
+               r"God of my salvation|joy of thy salvation)\b")
+WARNINGS = _r(r"\b(woe|beware|take heed|wrath|cursed|curse|damnation|hell|everlasting fire|unquenchable|"
+              r"shall (surely )?(perish|die|be destroyed|be cut off|be cast|be burned|not inherit|not enter|"
+              r"not go unpunished|be judged|be condemned|be brought to desolation|fall)|wages of sin|"
+              r"be not deceived|except ye repent|lest (ye|thou|he|any man)|pride|the wicked|the ungodly|"
+              r"the fool|a fool|fools|the sluggard|the way of transgressors|I will (destroy|punish|"
+              r"bring evil|cut off|consume|visit|cast|pour out my fury|judge)|abomination\w*|destruction|"
+              r"day of judgment|judgment to come|vengeance|the end thereof)\b")
+DIRECTIONS = _r(r"(?:^|[.;:!?]\s+|\bsaying,\s+|\bsaid,\s+|\bsaith,\s+|\bunto (them|him|her|you),\s+)"
+                r"(thou shalt (not|love|keep|remember|honour|fear|serve|worship|teach|walk|rejoice|diligently)|"
+                r"ye shall (not|love|keep|walk|fear|serve|seek|be holy)|let (us|him|her|them|your|every|no|"
+                r"not|the|thy)|be (ye|thou|not|strong|of good|sober|kind|careful|still|patient|faithful|holy|"
+                r"perfect|merciful|ready|vigilant|watchful)|trust|seek|love|fear (god|the lord)|keep|honour|"
+                r"walk|pray|rejoice|give|do not|remember|hear|hearken|obey|put on|put off|take heed|go ye|"
+                r"watch|repent|forgive|judge not|bless them|train up|wait on|commit|cast|ask|study|flee|follow|"
+                r"abstain|owe no man|speak|submit|resist|draw nigh|humble yourselves|confess|bear ye|serve|"
+                r"praise|sing|believe|come unto me|turn ye|wash|cease|learn|depart from|incline|attend|"
+                r"forget not|despise not|receive|withhold not|lay up|set your|abide|stand fast|fight|look unto|"
+                r"consider|examine|prove|hold fast|add to|grow|be ye doers|children, obey|wives, submit|"
+                r"husbands, love|servants, be|fathers, provoke|my son)\b")
+# Story books, Job's friends' speeches, Song of Solomon and the ritual law stay in "All Bible verses" only.
+CURATED_SKIP_BOOKS = {1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 44}
+
+
+def select_kinds(en_lines, selected, verse_book_chapter):
+    """Blessings & promises, warnings, and directions (commands / godly instructions)."""
+    kinds = {"blessings": [], "warnings": [], "directions": []}
+    for i in selected:
+        e = en_lines[i]
+        b, c = verse_book_chapter[i]
+        if NARRATIVE.search(e) or b in CURATED_SKIP_BOOKS:
+            continue
+        if (b == 2 and c != 20) or (b == 3 and c != 26) or (b == 26 and c >= 40):
+            continue  # Exodus except the Ten Commandments, Leviticus except ch. 26, Ezekiel's temple plans
+        ritual = RITUAL.search(e) is not None
+        lawbook = b == 5 and 12 <= c <= 26
+        prayer = re.search(r"\bO (LORD|Lord|God)\b", e) is not None
+        blessing = BLESSINGS.search(e) and not DARK.search(e) and not ritual
+        warning = WARNINGS.search(e)
+        direction = DIRECTIONS.search(e) and not ritual and not lawbook and not prayer
+        if blessing:
+            kinds["blessings"].append(i)
+        if warning:
+            kinds["warnings"].append(i)
+        if direction:
+            kinds["directions"].append(i)
+    return kinds
+
+
 def main():
     te = fetch(TE_URL)["Book"]
     en = fetch(EN_URL)
@@ -151,6 +228,7 @@ def main():
 
     te_lines, en_lines, books = [], [], []
     chapter_first = set()
+    verse_book_chapter = []
     for b, (tb, eb) in enumerate(zip(te, en), start=1):
         assert len(tb["Chapter"]) == len(eb["chapters"]), eb["name"]
         counts = []
@@ -164,6 +242,7 @@ def main():
                 assert t and e, (eb["name"], c, v)
                 te_lines.append(t)
                 en_lines.append(e)
+                verse_book_chapter.append((b, c))
         name = "Psalm" if eb["name"] == "Psalms" else eb["name"]
         books.append("%s\t%s\t%s" % (TE_BOOKS[b - 1], name, ",".join(map(str, counts))))
 
@@ -176,8 +255,13 @@ def main():
     selected = select_standalone(te_lines, en_lines, chapter_first)
     with open(os.path.join(OUT, "selected.idx"), "wb") as f:
         f.write(struct.pack(">%di" % len(selected), *selected))
-    print("wrote %d verses (%d selected for notifications) to %s"
-          % (len(te_lines), len(selected), os.path.normpath(OUT)))
+    kinds = select_kinds(en_lines, selected, verse_book_chapter)
+    for name, idx in kinds.items():
+        with open(os.path.join(OUT, name + ".idx"), "wb") as f:
+            f.write(struct.pack(">%di" % len(idx), *idx))
+    print("wrote %d verses (%d complete; %s) to %s"
+          % (len(te_lines), len(selected),
+             ", ".join("%s %d" % (k, len(v)) for k, v in kinds.items()), os.path.normpath(OUT)))
 
 
 if __name__ == "__main__":
