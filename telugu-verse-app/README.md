@@ -4,7 +4,10 @@ A small native Android app that shows a **random Bible verse in Telugu and/or En
 
 ## Features
 - **The whole Bible**: all 31,102 verses (Genesis to Revelation) in Telugu (Telugu Old Version, BSI) and English (**King James Version**), both public domain. Bundled in the app, so it works offline.
-- **Purely random**: every notification is a verse picked at random from the whole Bible; any verse can come again.
+- **Purely random, complete verses**: every notification is picked at random from **15,535 verses** that read on
+  their own — verses that are complete sentences in both Telugu and English. All kinds of verses are included
+  (promises, blessings, warnings, commands, proverbs, prophecy, history); only mid-sentence fragments, very short
+  pieces, genealogies and lists of names are left out. Any verse can come again.
 - **Language choice**: తెలుగు + English (default), తెలుగు only, or English only.
 - **Choose the frequency**: every 5, 10, 15 or 30 minutes, every 1, 2, 3, 4, 6 or 12 hours, or once a day at a time you pick. Verses arrive on clock slots (e.g. every 2 hours = 12:00, 2:00, 4:00 …).
 - Full, normal notifications: the phone's notification tone, vibration, a pop-up banner, and the full verse on the **lock screen** and in the notification panel. Use **🎵 నోటిఫికేషన్ టోన్ మార్చండి** in the app to pick a different tone.
@@ -24,7 +27,8 @@ public-domain sources and cleans them:
 - Telugu: [godlytalias/Bible-Database](https://github.com/godlytalias/Bible-Database) (Telugu/bible.json)
 - English KJV: [thiagobodruk/bible](https://github.com/thiagobodruk/bible) (json/en_kjv.json)
 
-The script repairs leftovers from an old Telugu font (e.g. `¸°వన` → `యౌవన`), removes footnote numbers and stray
+The script also writes `selected.idx`, the list of complete verses notifications choose from (`select_standalone`).
+It repairs leftovers from an old Telugu font (e.g. `¸°వన` → `యౌవన`), removes footnote numbers and stray
 characters, and checks that both texts have exactly the same verses. **18 Telugu verses were cut off or empty in
 the source and were completed by hand** — please proofread these against a printed Telugu Bible (they are listed
 in `TE_ENDINGS` / `TE_MISSING` in the script): Genesis 27:37, 33:2; Exodus 8:17; 2 Chronicles 35:27;

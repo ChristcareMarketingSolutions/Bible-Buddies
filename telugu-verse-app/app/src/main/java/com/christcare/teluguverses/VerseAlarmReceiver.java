@@ -22,7 +22,7 @@ public class VerseAlarmReceiver extends BroadcastReceiver {
         VerseScheduler.scheduleNext(context);
     }
 
-    /** Picks a purely random verse from the whole Bible, remembers it, and shows it. */
+    /** Picks a purely random verse (from the selected complete verses), remembers it, and shows it. */
     public static void showRandomVerse(Context c) {
         int i = Verses.get(c).random();
         VerseScheduler.prefs(c).edit().putInt(VerseScheduler.KEY_LAST_INDEX, i).apply();

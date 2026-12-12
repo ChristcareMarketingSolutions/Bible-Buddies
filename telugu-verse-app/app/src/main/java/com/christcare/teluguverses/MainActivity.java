@@ -104,7 +104,8 @@ public class MainActivity extends Activity {
         root.addView(heading);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("మొత్తం బైబిల్ నుండి యాదృచ్ఛిక వాక్యము\nA random verse from the whole Bible (31,102 verses)");
+        subtitle.setText("బైబిల్ అంతటినుండి యాదృచ్ఛిక వాక్యము\nA random verse from across the Bible ("
+                + String.format(java.util.Locale.US, "%,d", Verses.get(this).selectedCount()) + " complete verses)");
         subtitle.setTextSize(13);
         subtitle.setTextColor(Color.parseColor("#666666"));
         subtitle.setGravity(Gravity.CENTER);

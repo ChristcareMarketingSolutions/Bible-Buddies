@@ -44,6 +44,8 @@ public final class Verses {
     private final AssetManager assets;
     private final int[] teOffsets;
     private final int[] enOffsets;
+    /** Verses that read on their own in both languages (bible/selected.idx); notifications pick from these. */
+    private final int[] selected;
     private final List<String> teBooks = new ArrayList<>();
     private final List<String> enBooks = new ArrayList<>();
     /** For each book, the global index of the first verse of each chapter, plus the end. */
@@ -55,6 +57,7 @@ public final class Verses {
         try {
             teOffsets = readOffsets("bible/te.idx");
             enOffsets = readOffsets("bible/en.idx");
+            selected = readOffsets("bible/selected.idx");
             int start = 0;
             List<Integer> starts = new ArrayList<>();
             try (BufferedReader r = new BufferedReader(new InputStreamReader(
@@ -125,8 +128,16 @@ public final class Verses {
     /** Number of verses in the whole Bible. */
     public int count() { return teOffsets.length - 1; }
 
-    /** A purely random verse from the whole Bible; any verse can come again. */
-    public int random() { return RANDOM.nextInt(count()); }
+    /** Number of verses notifications choose from. */
+    public int selectedCount() { return selected.length; }
+
+    /**
+     * A purely random verse from the selected verses (complete sentences in both languages,
+     * from all over the Bible: promises, warnings, teaching, history...). Any verse can come again.
+     */
+    public int random() {
+        return selected.length > 0 ? selected[RANDOM.nextInt(selected.length)] : RANDOM.nextInt(count());
+    }
 
     /** Returns i if it is a valid verse number, otherwise a random verse. */
     public int valid(int i) { return i >= 0 && i < count() ? i : random(); }

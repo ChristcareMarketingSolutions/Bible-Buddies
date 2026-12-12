@@ -12,6 +12,9 @@ Output, all in canonical verse order (31,102 verses, Genesis 1:1 = 0):
   te.txt / en.txt   one verse per line, UTF-8
   te.idx / en.idx   big-endian int32 byte offset of every line, plus the file length
   books.tsv         Telugu name, English name, verse counts per chapter (comma separated)
+  selected.idx      big-endian int32 numbers of the verses the app picks from at random:
+                    verses that are complete sentences in BOTH Telugu and English (see
+                    select_standalone), so no verse starts or stops mid-sentence
 
 Run:  python3 tools/build_bible.py   (from the telugu-verse-app folder)
 """
@@ -114,18 +117,47 @@ def write_lines(path_base, lines):
         f.write(struct.pack(">%di" % len(offsets), *offsets))
 
 
+END_EN = re.compile(r"[.?!][’'\")]*$")
+END_TE = re.compile(r"[.?!][\"”’')]*$")
+
+
+def select_standalone(te_lines, en_lines, chapter_first):
+    """
+    Verses that read on their own: in both languages the verse ends a sentence and the
+    verse before it also ended one (or it opens a chapter). Every kind of verse is kept
+    (promises, warnings, laws, history, prophecy); only mid-sentence fragments, very
+    short pieces, genealogies ("begat") and lists of names are left out.
+    """
+    def caps(t):
+        return len(re.findall(r"\b[A-Z][a-z]+", t[1:]))
+
+    out = []
+    for i, (t, e) in enumerate(zip(te_lines, en_lines)):
+        first = i in chapter_first
+        whole_en = (first or END_EN.search(en_lines[i - 1])) and END_EN.search(e)
+        whole_te = (first or END_TE.search(te_lines[i - 1])) and END_TE.search(t)
+        words = len(e.split())
+        names = caps(e) >= 6 and caps(e) > words * 0.25
+        begat = "begat" in e or re.search(r"\bsons of\b.*\bsons of\b.*\bsons of\b", e)
+        if whole_en and whole_te and 5 <= words <= 60 and not names and not begat:
+            out.append(i)
+    return out
+
+
 def main():
     te = fetch(TE_URL)["Book"]
     en = fetch(EN_URL)
     assert len(te) == len(en) == 66
 
     te_lines, en_lines, books = [], [], []
+    chapter_first = set()
     for b, (tb, eb) in enumerate(zip(te, en), start=1):
         assert len(tb["Chapter"]) == len(eb["chapters"]), eb["name"]
         counts = []
         for c, (tc, ec) in enumerate(zip(tb["Chapter"], eb["chapters"]), start=1):
             assert len(tc["Verse"]) == len(ec), (eb["name"], c)
             counts.append(len(ec))
+            chapter_first.add(len(te_lines))
             for v, (tv, evs) in enumerate(zip(tc["Verse"], ec), start=1):
                 t = clean_te(tv["Verse"], (b, c, v))
                 e = clean_en(evs)
@@ -141,7 +173,11 @@ def main():
     write_lines(os.path.join(OUT, "en"), en_lines)
     with open(os.path.join(OUT, "books.tsv"), "w", encoding="utf-8") as f:
         f.write("\n".join(books) + "\n")
-    print("wrote %d verses to %s" % (len(te_lines), os.path.normpath(OUT)))
+    selected = select_standalone(te_lines, en_lines, chapter_first)
+    with open(os.path.join(OUT, "selected.idx"), "wb") as f:
+        f.write(struct.pack(">%di" % len(selected), *selected))
+    print("wrote %d verses (%d selected for notifications) to %s"
+          % (len(te_lines), len(selected), os.path.normpath(OUT)))
 
 
 if __name__ == "__main__":
