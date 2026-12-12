@@ -28,8 +28,8 @@ public final class Verses {
 
     public static final String[] LANG_CODES = {LANG_BOTH, LANG_TELUGU, LANG_ENGLISH};
     public static final String[] LANG_LABELS = {
-        "తెలుగు + English (KJV)",
-        "తెలుగు మాత్రమే",
+        "Telugu + English (KJV)",
+        "Telugu only",
         "English only (KJV)",
     };
 

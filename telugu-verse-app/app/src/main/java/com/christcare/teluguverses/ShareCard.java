@@ -298,7 +298,7 @@ public final class ShareCard {
                     .putExtra(Intent.EXTRA_TEXT, text)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             send.setClipData(ClipData.newRawUri("verse", uri));
-            Intent chooser = Intent.createChooser(send, "వాక్యము పంచుకోండి / Share verse");
+            Intent chooser = Intent.createChooser(send, "Share verse");
             chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             a.startActivity(chooser);
         } catch (IOException | RuntimeException e) {

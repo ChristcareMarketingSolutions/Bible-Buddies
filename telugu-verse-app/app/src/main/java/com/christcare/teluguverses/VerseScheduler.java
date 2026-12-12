@@ -35,17 +35,17 @@ public final class VerseScheduler {
     /** Frequencies the user can choose, in minutes. Each one divides a day evenly. */
     public static final int[] INTERVAL_MINUTES = {5, 10, 15, 30, 60, 120, 180, 240, 360, 720, 1440};
     public static final String[] INTERVAL_LABELS = {
-        "ప్రతి 5 నిమిషాలకు",
-        "ప్రతి 10 నిమిషాలకు",
-        "ప్రతి 15 నిమిషాలకు",
-        "ప్రతి అరగంటకు (30 నిమిషాలు)",
-        "ప్రతి గంటకు",
-        "ప్రతి 2 గంటలకు",
-        "ప్రతి 3 గంటలకు",
-        "ప్రతి 4 గంటలకు",
-        "ప్రతి 6 గంటలకు",
-        "ప్రతి 12 గంటలకు (అర్ధరాత్రి 12, మధ్యాహ్నం 12)",
-        "రోజుకు ఒకసారి (ఎంచుకున్న సమయానికి)",
+        "Every 5 minutes",
+        "Every 10 minutes",
+        "Every 15 minutes",
+        "Every 30 minutes",
+        "Every hour",
+        "Every 2 hours",
+        "Every 3 hours",
+        "Every 4 hours",
+        "Every 6 hours",
+        "Every 12 hours (midnight and noon)",
+        "Once a day (at a time you choose)",
     };
     public static final int DEFAULT_INTERVAL = 30;
 
@@ -99,7 +99,7 @@ public final class VerseScheduler {
         for (int k = 0; k < INTERVAL_MINUTES.length; k++) {
             if (INTERVAL_MINUTES[k] == minutes) return INTERVAL_LABELS[k];
         }
-        return minutes + " నిమిషాలకు";
+        return "Every " + minutes + " minutes";
     }
 
     public static void createChannel(Context c) {
@@ -107,9 +107,9 @@ public final class VerseScheduler {
         nm.deleteNotificationChannel(OLD_CHANNEL_ID);
 
         NotificationChannel ch = new NotificationChannel(
-                CHANNEL_ID, "బైబిల్ వాక్యము నోటిఫికేషన్లు",
+                CHANNEL_ID, "Bible verse notifications",
                 NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription("మీరు ఎంచుకున్న సమయానికి ఒక యాదృచ్ఛిక తెలుగు బైబిల్ వాక్యము");
+        ch.setDescription("A random Bible verse at the frequency you choose");
         // The phone's default notification tone, like other apps.
         ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                 new AudioAttributes.Builder()

@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         root.setPadding(dp(20), dp(20), dp(20), dp(28));
 
         TextView heading = new TextView(this);
-        heading.setText("✝ దేవుని వాక్యము");
+        heading.setText("✝ God's Word");
         heading.setTextSize(24);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setTextColor(purple);
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         root.addView(heading);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("బైబిల్ అంతటినుండి యాదృచ్ఛిక వాక్యము\nA random verse from across the Bible ("
+        subtitle.setText("A random verse from across the Bible ("
                 + String.format(java.util.Locale.US, "%,d", Verses.get(this).selectedCount()) + " complete verses)");
         subtitle.setTextSize(13);
         subtitle.setTextColor(Color.parseColor("#666666"));
@@ -168,15 +168,15 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         root.addView(row);
-        Button another = button("🔄 మరో వాక్యము", v ->
+        Button another = button("🔄 Another verse", v ->
                 showVerse(Verses.get(this).random()));
-        Button share = button("📤 పంచుకోండి", v -> shareVerse());
+        Button share = button("📤 Share", v -> shareVerse());
         row.addView(another, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(share, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         // Settings
         TextView settings = new TextView(this);
-        settings.setText("నోటిఫికేషన్ సెట్టింగ్స్");
+        settings.setText("Notification settings");
         settings.setTextSize(18);
         settings.setTypeface(Typeface.DEFAULT_BOLD);
         settings.setTextColor(purple);
@@ -184,7 +184,7 @@ public class MainActivity extends Activity {
         root.addView(settings);
 
         Switch enabled = new Switch(this);
-        enabled.setText("వాక్యము నోటిఫికేషన్లు పంపు");
+        enabled.setText("Send verse notifications");
         enabled.setTextSize(16);
         enabled.setPadding(0, dp(10), 0, dp(10));
         enabled.setChecked(VerseScheduler.isEnabled(this));
@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
 
         // Language
         TextView langLabel = new TextView(this);
-        langLabel.setText("భాష / Language");
+        langLabel.setText("Verse language");
         langLabel.setTextSize(16);
         langLabel.setPadding(0, dp(12), 0, dp(4));
         root.addView(langLabel);
@@ -233,7 +233,7 @@ public class MainActivity extends Activity {
 
         // How often
         TextView freqLabel = new TextView(this);
-        freqLabel.setText("ఎంత తరచుగా వాక్యము రావాలి?");
+        freqLabel.setText("How often?");
         freqLabel.setTextSize(16);
         freqLabel.setPadding(0, dp(12), 0, dp(4));
         root.addView(freqLabel);
@@ -266,7 +266,7 @@ public class MainActivity extends Activity {
                 VerseScheduler.scheduleNext(MainActivity.this);
                 refreshStatus();
                 Toast.makeText(MainActivity.this,
-                        VerseScheduler.intervalLabel(minutes) + " ఒక వాక్యము వస్తుంది",
+                        "A verse " + VerseScheduler.intervalLabel(minutes).toLowerCase(java.util.Locale.US),
                         Toast.LENGTH_SHORT).show();
             }
 
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
         root.addView(dailyTimeButton);
 
         Switch quiet = new Switch(this);
-        quiet.setText("రాత్రి 10 నుండి ఉదయం 6 వరకు నిశ్శబ్దం");
+        quiet.setText("Quiet at night (10 pm – 6 am)");
         quiet.setTextSize(16);
         quiet.setPadding(0, dp(10), 0, dp(10));
         quiet.setChecked(VerseScheduler.isQuietNight(this));
@@ -297,15 +297,15 @@ public class MainActivity extends Activity {
         statusView.setPadding(0, dp(8), 0, dp(8));
         root.addView(statusView);
 
-        root.addView(button("🔔 ఇప్పుడే ఒక వాక్యము నోటిఫికేషన్ పంపు", v -> {
+        root.addView(button("🔔 Send a verse now", v -> {
             askNotificationPermission();
             VerseAlarmReceiver.showRandomVerse(this);
             showVerse(VerseScheduler.prefs(this).getInt(VerseScheduler.KEY_LAST_INDEX, currentIndex));
         }));
 
-        root.addView(button("🎵 నోటిఫికేషన్ టోన్ / శబ్దం మార్చండి", v -> openToneSettings()));
+        root.addView(button("🎵 Change notification tone", v -> openToneSettings()));
 
-        exactAlarmButton = button("⏰ సమయానికి రావడానికి \"Alarms & reminders\" అనుమతి ఇవ్వండి",
+        exactAlarmButton = button("⏰ Allow \"Alarms & reminders\" so verses come on time",
                 v -> openExactAlarmSettings());
         root.addView(exactAlarmButton);
 
@@ -364,16 +364,16 @@ public class MainActivity extends Activity {
     private void refreshStatus() {
         boolean daily = VerseScheduler.intervalMinutes(this) == 1440;
         dailyTimeButton.setVisibility(daily ? View.VISIBLE : View.GONE);
-        dailyTimeButton.setText("🕖 రోజువారీ వాక్యము సమయం: "
-                + formatMinuteOfDay(VerseScheduler.dailyMinute(this)) + " (మార్చండి)");
+        dailyTimeButton.setText("🕖 Daily verse time: "
+                + formatMinuteOfDay(VerseScheduler.dailyMinute(this)) + " (change)");
         if (!VerseScheduler.isEnabled(this)) {
-            statusView.setText("నోటిఫికేషన్లు ఆపివేయబడ్డాయి.");
+            statusView.setText("Verse notifications are off.");
         } else {
             long next = VerseScheduler.prefs(this).getLong(VerseScheduler.KEY_NEXT_AT, 0);
             String time = next > 0
                     ? DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(next)) : "—";
             statusView.setText(VerseScheduler.intervalLabel(VerseScheduler.intervalMinutes(this))
-                    + " ఒక వాక్యము\nతదుపరి వాక్యము: " + time);
+                    + "\nNext verse: " + time);
         }
         boolean needExact = VerseScheduler.isEnabled(this) && !VerseScheduler.canUseExactAlarms(this);
         exactAlarmButton.setVisibility(needExact ? View.VISIBLE : View.GONE);
@@ -395,7 +395,7 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_NOTIFICATIONS
                 && (results.length == 0 || results[0] != PackageManager.PERMISSION_GRANTED)) {
             Toast.makeText(this,
-                    "వాక్యములు రావడానికి సెట్టింగ్స్‌లో నోటిఫికేషన్లను అనుమతించండి",
+                    "Please allow notifications in Settings to receive verses",
                     Toast.LENGTH_LONG).show();
         }
     }
