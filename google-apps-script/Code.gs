@@ -16,18 +16,17 @@ const SENDER_NAME = "Bible Buddies";                    // name shown as the sen
 const SITE_URL    = "https://christcaremarketingsolutions.github.io/Bible-Buddies/"; // your live site, ending in /
 const MAX_SUBMISSIONS_PER_DAY = 40;   // each one sends 2 emails; free Gmail allows ~100 emails/day
 
-/* Welcome email sent to the visitor. {name} becomes their name, {site} the site address. */
-const WELCOME_SUBJECT = "Thank you for contacting Bible Buddies!";
+/* Welcome email sent to the visitor. {name} becomes their name, {site} the site address.
+   Kept short, plain text, one link and a personal tone on purpose: automatic
+   mails with coloured buttons and many links tend to land in Spam. */
+const WELCOME_SUBJECT = "We got your message, {name}";
 const WELCOME_TEXT =
 `Hi {name},
 
-Thank you for contacting Bible Buddies! We have received your message and will get back to you as soon as we can.
+Thank you for writing to Bible Buddies. Your message has reached us, and we will reply to you personally as soon as we can.
 
-Bible Buddies is a free website that helps children discover the Bible and learn more about Jesus through stories, games, colouring pages and memory verses. While you wait, why not explore with the children in your life:
-
-  Bible Stories:  {site}stories.html
-  Bible Games:    {site}games.html
-  Teacher Corner: {site}teachers.html
+If you'd like to explore while you wait, our Bible stories, games and colouring pages are here:
+{site}
 
 "Let the little children come to me." (Matthew 19:14)
 
@@ -71,14 +70,11 @@ function doPost(e) {
           "<p style='color:#777;font-size:12px'>Sent from the Bible Buddies contact form. Press Reply to answer " + esc_(name) + ".</p>"
       });
 
-    // 2. welcome email to the visitor
-    const text = fill_(WELCOME_TEXT, name);
-    GmailApp.sendEmail(email, WELCOME_SUBJECT,
-      text + "\n\n(This is an automatic reply. Your message has reached us, so there is no need to send it again.)", {
-        name: SENDER_NAME,
-        replyTo: OWNER_EMAIL,
-        htmlBody: welcomeHtml_(name)
-      });
+    // 2. welcome email to the visitor (plain text only — see the note at WELCOME_SUBJECT)
+    GmailApp.sendEmail(email, fill_(WELCOME_SUBJECT, name), fill_(WELCOME_TEXT, name), {
+      name: SENDER_NAME,
+      replyTo: OWNER_EMAIL
+    });
 
     return reply_(true);
   } catch (err) {
@@ -123,26 +119,4 @@ function countToday_() {
   } finally {
     lock.releaseLock();
   }
-}
-
-function welcomeHtml_(name) {
-  const link = (path, label) =>
-    "<a href='" + SITE_URL + path + "' style='display:inline-block;margin:4px 6px 4px 0;padding:10px 16px;" +
-    "background:#4CB4E7;color:#fff;border-radius:999px;text-decoration:none;font-weight:bold'>" + label + "</a>";
-  return "" +
-    "<div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#41383B;line-height:1.6'>" +
-      "<div style='background:#4CB4E7;color:#fff;padding:20px;border-radius:16px 16px 0 0;text-align:center'>" +
-        "<div style='font-size:28px;font-weight:bold'>&#10013;&#65039; Bible Buddies</div>" +
-        "<div>Learn &bull; Play &bull; Discover Jesus</div>" +
-      "</div>" +
-      "<div style='background:#FFFDF7;padding:20px;border:1px solid #eee;border-top:none;border-radius:0 0 16px 16px'>" +
-        "<p>Hi " + esc_(name) + ",</p>" +
-        "<p>Thank you for contacting <b>Bible Buddies</b>! We have received your message and will get back to you as soon as we can.</p>" +
-        "<p>Bible Buddies is a free website that helps children discover the Bible and learn more about Jesus through stories, games, colouring pages and memory verses. While you wait, why not explore with the children in your life:</p>" +
-        "<p>" + link("stories.html", "&#128214; Bible Stories") + link("games.html", "&#127918; Bible Games") + link("teachers.html", "&#128105;&#8205;&#127979; Teacher Corner") + "</p>" +
-        "<p style='background:#FFF3CC;padding:12px 16px;border-radius:12px;font-style:italic'>&ldquo;Let the little children come to me.&rdquo; (Matthew 19:14)</p>" +
-        "<p>God bless,<br>The Bible Buddies Team</p>" +
-        "<p style='color:#888;font-size:12px'>This is an automatic reply. Your message has reached us, so there is no need to send it again.</p>" +
-      "</div>" +
-    "</div>";
 }
