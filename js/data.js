@@ -11,7 +11,11 @@
    book: the story's PDF (comic storybook). Paste its Google Drive share link
    (Share → "Anyone with the link" → Copy link). Leave "" while it's not ready:
    the card then opens the story's page in the Story Library instead.
-   page: the story's page in the Story Library (bible-stories/<page>.html). */
+   page: the story's page in the Story Library (bible-stories/<page>.html).
+   books: picture storybooks kept on this website, one per language. Each is a
+   folder of page pictures 1.jpg, 2.jpg … (made from the PDF), shown page by page
+   with no download button. Readers pick the language; add a language by adding
+   a line, e.g. ta: { name: "தமிழ்", title: "…", folder: "…", pages: 8 }. */
 const STORIES = [
   { id: "calms-storm", title: "Jesus Calms the Storm", category: "Miracles of Jesus", emoji: "🌊",
     description: "Jesus shows His friends they can trust Him even when they are afraid.",
@@ -42,7 +46,14 @@ const STORIES = [
     readMins: 4, age: "Ages 5 to 10", comic: "", pdf: "", book: "", page: "zacchaeus-climbs-a-tree" },
   { id: "resurrection", title: "The Resurrection", category: "Easter", emoji: "✝️",
     description: "The tomb is empty and Jesus is alive! The happiest morning ever.",
-    readMins: 5, age: "Ages 6 to 11", comic: "", pdf: "", book: "", page: "jesus-is-alive-easter-story" }
+    readMins: 5, age: "Ages 6 to 11", comic: "", pdf: "", book: "", page: "jesus-is-alive-easter-story" },
+  { id: "kutti-apple-prayer", title: "Kutti's Apple Prayer", category: "Everyday Faith", emoji: "🍎",
+    description: "Kutti asks Jesus for an apple, and learns to keep on praying. (Matthew 7:7)",
+    readMins: 3, age: "Ages 3 to 7", comic: "", pdf: "", book: "", page: "",
+    books: {
+      en: { name: "English", title: "Kutti's Apple Prayer", folder: "comics/kutti-apple-prayer/en", pages: 8 },
+      te: { name: "తెలుగు", title: "కుట్టి అడిగిన యాపిల్", folder: "comics/kutti-apple-prayer/te", pages: 8 }
+    } }
 ];
 
 /* ---------- VIDEO STORIES (Stories page, top section) ----------
@@ -75,7 +86,7 @@ const VIDEO_STORIES = [
 
 const STORY_CATEGORIES = [
   "Stories About Jesus", "Miracles of Jesus", "Parables", "Jesus' Birth",
-  "Old Testament", "New Testament", "Bible Heroes", "Easter", "God's Love"
+  "Old Testament", "New Testament", "Bible Heroes", "Easter", "God's Love", "Everyday Faith"
 ];
 
 /* ---------- MEMORY VERSES ----------

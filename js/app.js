@@ -180,8 +180,8 @@ function initDiscover() {
     $("[data-d-story]").textContent = story.title;
     $("[data-d-story-desc]").textContent = story.description;
     const sl = $("[data-d-story-link]");
-    const hasBook = typeof driveId === "function" && driveId(story.book);
-    sl.href = hasBook ? "story.html?s=" + encodeURIComponent(story.id) : "bible-stories/" + story.page + ".html";
+    const hasBook = bbHasComic(story);
+    sl.href = bbStoryLink(story);
     sl.textContent = hasBook ? "📖 Read Comic Story" : "📖 Read the story";
     // game of the day
     const g = DISCOVER_GAMES[day % DISCOVER_GAMES.length];
@@ -303,6 +303,16 @@ function driveId(link) {
   if (!link) return "";
   const m = String(link).match(/\/d\/([\w-]{20,})/) || String(link).match(/[?&]id=([\w-]{20,})/);
   return m ? m[1] : (/^[\w-]{20,}$/.test(link) ? link : "");
+}
+/* true when a story has a comic storybook to read: pictures on this site
+   (story.books) or a PDF on Google Drive (story.book) */
+function bbHasComic(story) {
+  return !!(story && ((story.books && Object.keys(story.books).length) || driveId(story.book)));
+}
+/* the comic reader for a story, or its Story Library page when it has no comic */
+function bbStoryLink(story) {
+  return bbHasComic(story) ? "story.html?s=" + encodeURIComponent(story.id)
+    : story.page ? "bible-stories/" + story.page + ".html" : "stories.html";
 }
 const drivePreviewUrl  = id => `https://drive.google.com/file/d/${id}/preview`;
 const driveDownloadUrl = id => `https://drive.google.com/uc?export=download&id=${id}`;
