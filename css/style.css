@@ -967,6 +967,9 @@ img, video, canvas { max-width: 100%; }
 .sr-frame.bk:fullscreen .bk-close, .sr-frame.sr-max .bk-close { display: block; }
 .sr-frame.sr-max { position: fixed; inset: 0; z-index: 1000; height: auto; min-height: 0; border: 0; border-radius: 0; }
 body.sr-max-on { overflow: hidden; }
+.sr-teachers { margin: 0.9rem 0 0; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
+.sr-teachers[hidden] { display: none; }
+.teacher-copies { margin-top: 1.4rem; }
 @media (max-width: 640px) { .bk-nav { width: 2.5rem; height: 2.5rem; font-size: 1.6rem; } .bk-stage { padding: 0.3rem; } }
 
 /* Today's Bible Adventure (home page) */

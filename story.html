@@ -86,6 +86,7 @@
       <div class="sr-frame" data-sr-frame>
         <p class="sr-loading">Opening the story…</p>
       </div>
+      <p class="sr-teachers" data-sr-teachers hidden>👩‍🏫 <strong>Teachers:</strong> need a printable copy? <a href="contact.html">Write to us on the Contact page</a>. A teacher login with downloads is coming soon.</p>
     </div></section>
   </main>
   <footer class="site-footer">
@@ -136,6 +137,7 @@
     $("[data-sr-desc]").textContent = story.description;
     $("[data-sr-emoji]").textContent = story.emoji;
     $("[data-sr-actions]").hidden = false;
+    $("[data-sr-teachers]").hidden = false;
 
     // Full screen: the real thing where the browser allows it, else fill the window (iPhone)
     const exitMax = () => { frame.classList.remove("sr-max"); document.body.classList.remove("sr-max-on"); };
