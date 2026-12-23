@@ -954,6 +954,7 @@ img, video, canvas { max-width: 100%; }
 .sr-langs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-right: auto; }
 .sr-langs[hidden] { display: none; }
 .sr-langs .filter-btn[aria-pressed="true"] { background: var(--grape); color: #fff; border-color: var(--grape-deep); }
+.chip-new { background: var(--coral); color: #fff; border-color: var(--coral-deep); }
 .story-langs { margin: -0.2rem 0 0.6rem; font-weight: 800; color: var(--grape-deep); font-size: 0.9rem; }
 .sr-frame.bk { background: #2d2440; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
 .bk-stage { position: absolute; inset: 0 0 2.6rem; display: flex; align-items: center; justify-content: center; padding: 0.6rem; }

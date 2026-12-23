@@ -15,7 +15,9 @@
    books: picture storybooks kept on this website, one per language. Each is a
    folder of page pictures 1.jpg, 2.jpg … (made from the PDF), shown page by page
    with no download button. Readers pick the language; add a language by adding
-   a line, e.g. ta: { name: "தமிழ்", title: "…", folder: "…", pages: 8 }. */
+   a line, e.g. ta: { name: "தமிழ்", title: "…", folder: "…", pages: 8 }.
+   added: the date a story was put on the site (YYYY-MM-DD). The newest stories
+   are shown first on the Stories page, with a "New" badge for 30 days. */
 const STORIES = [
   { id: "calms-storm", title: "Jesus Calms the Storm", category: "Miracles of Jesus", emoji: "🌊",
     description: "Jesus shows His friends they can trust Him even when they are afraid.",
@@ -49,7 +51,7 @@ const STORIES = [
     readMins: 5, age: "Ages 6 to 11", comic: "", pdf: "", book: "", page: "jesus-is-alive-easter-story" },
   { id: "kutti-apple-prayer", title: "Kutti's Apple Prayer", category: "Everyday Faith", emoji: "🍎",
     description: "Kutti asks Jesus for an apple, and learns to keep on praying. (Matthew 7:7)",
-    readMins: 3, age: "Ages 3 to 7", comic: "", pdf: "", book: "", page: "",
+    readMins: 3, age: "Ages 3 to 7", comic: "", pdf: "", book: "", page: "", added: "2026-12-23",
     books: {
       en: { name: "English", title: "Kutti's Apple Prayer", folder: "comics/kutti-apple-prayer/en", pages: 8 },
       te: { name: "తెలుగు", title: "కుట్టి అడిగిన యాపిల్", folder: "comics/kutti-apple-prayer/te", pages: 8 }

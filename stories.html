@@ -277,11 +277,14 @@
     const cats = ["All", ...STORY_CATEGORIES.filter(c => STORIES.some(s => s.category===c))];
     let active = "All";
     function draw(){
-      const list = active==="All" ? STORIES : STORIES.filter(s=>s.category===active);
+      // newest first (by "added" date); stories without a date keep their order after them
+      const sorted = STORIES.map((s,i)=>[s,i]).sort((a,b)=>(b[0].added||"").localeCompare(a[0].added||"") || a[1]-b[1]).map(x=>x[0]);
+      const list = active==="All" ? sorted : sorted.filter(s=>s.category===active);
+      const isNew = s => s.added && (Date.now() - new Date(s.added + "T00:00:00")) < 30*864e5;
       grid.innerHTML = list.map(s=>`
         <article class="card reveal">
           <div class="card-icon">${s.emoji}</div>
-          <div class="chips"><span class="chip">⏱ ${s.readMins} min</span><span class="chip chip-age">${s.age}</span></div>
+          <div class="chips">${isNew(s) ? '<span class="chip chip-new">✨ New</span>' : ""}<span class="chip">⏱ ${s.readMins} min</span><span class="chip chip-age">${s.age}</span></div>
           <h3>${s.title}</h3><p>${s.description}</p>
           ${s.books && Object.keys(s.books).length > 1 ? `<p class="story-langs">🌐 ${Object.values(s.books).map(b=>b.name).join(" · ")}</p>` : ""}
           ${bbHasComic(s)
