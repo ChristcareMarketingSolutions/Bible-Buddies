@@ -35,8 +35,8 @@
   <meta name="theme-color" content="#4CB4E7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026121012">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Baloo+Tammudu+2:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2026122310">
   <!-- Visitor counter: GoatCounter (no cookies, no personal data). Stats: https://bible-buddiesworld.goatcounter.com -->
   <script data-goatcounter="https://bible-buddiesworld.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -80,12 +80,13 @@
         </div>
       </div>
       <div class="btn-row sr-actions" data-sr-actions hidden>
+        <div class="sr-langs" data-sr-langs role="group" aria-label="Choose a language" hidden></div>
         <button type="button" class="btn btn-sky" data-sr-full>⛶ Full screen</button>
-        <a class="btn btn-ghost" data-sr-download rel="noopener">⬇ Download</a>
       </div>
       <div class="sr-frame" data-sr-frame>
         <p class="sr-loading">Opening the story…</p>
       </div>
+      <p class="sr-teachers" data-sr-teachers hidden>👩‍🏫 <strong>Teachers:</strong> need a printable copy? <a href="contact.html">Write to us on the Contact page</a>. A teacher login with downloads is coming soon.</p>
     </div></section>
   </main>
   <footer class="site-footer">
@@ -118,37 +119,113 @@
       <div class="search-results"></div>
     </div>
   </div>
-  <script src="js/data.js?v=2026121012"></script>
-  <script src="js/progress.js?v=2026121012"></script>
-  <script src="js/app.js?v=2026121012"></script>
+  <script src="js/data.js?v=2026122310"></script>
+  <script src="js/progress.js?v=2026122310"></script>
+  <script src="js/app.js?v=2026122310"></script>
   <script>
   (function(){
-    const id = new URLSearchParams(location.search).get("s");
+    const params = new URLSearchParams(location.search);
+    const id = params.get("s");
     const story = STORIES.find(x => x.id === id);
-    const fileId = story && driveId(story.book);
     const frame = document.querySelector("[data-sr-frame]");
-    if (!story || !fileId) {
-      document.querySelector("[data-sr-title]").textContent = story ? story.title : "Story not found";
-      frame.innerHTML = `<p class="sr-loading">${story ? `This comic story is coming soon! 📖 <a href="bible-stories/${story.page}.html">Read the story</a> ·` : "We couldn't find that story."} <a href="stories.html">See all stories</a></p>`;
+    const $ = sel => document.querySelector(sel);
+    if (!bbHasComic(story)) {
+      $("[data-sr-title]").textContent = story ? story.title : "Story not found";
+      frame.innerHTML = `<p class="sr-loading">${story ? `This comic story is coming soon! 📖 <a href="${bbStoryLink(story)}">Read the story</a> ·` : "We couldn't find that story."} <a href="stories.html">See all stories</a></p>`;
       return;
     }
-    document.title = story.title + " | Comic Story | Bible Buddies";
-    document.querySelector("[data-sr-title]").textContent = story.title;
-    document.querySelector("[data-sr-desc]").textContent = story.description;
-    document.querySelector("[data-sr-emoji]").textContent = story.emoji;
-    const f = document.createElement("iframe");
-    f.src = drivePreviewUrl(fileId);
-    f.title = story.title + " (comic story)";
-    f.allow = "fullscreen"; f.setAttribute("allowfullscreen", "");
-    f.addEventListener("load", () => frame.classList.add("ready"));
-    frame.innerHTML = ""; frame.append(f);
-    const actions = document.querySelector("[data-sr-actions]"); actions.hidden = false;
-    const dl = document.querySelector("[data-sr-download]");
-    dl.href = driveDownloadUrl(fileId);
-    document.querySelector("[data-sr-full]").addEventListener("click", () => {
-      const el = frame;
-      (el.requestFullscreen || el.webkitRequestFullscreen || (() => window.open(f.src, "_blank"))).call(el);
+    $("[data-sr-desc]").textContent = story.description;
+    $("[data-sr-emoji]").textContent = story.emoji;
+    $("[data-sr-actions]").hidden = false;
+    $("[data-sr-teachers]").hidden = false;
+
+    // Full screen: the real thing where the browser allows it, else fill the window (iPhone)
+    const exitMax = () => { frame.classList.remove("sr-max"); document.body.classList.remove("sr-max-on"); };
+    $("[data-sr-full]").addEventListener("click", () => {
+      const fs = frame.requestFullscreen || frame.webkitRequestFullscreen;
+      if (fs) fs.call(frame); else { frame.classList.add("sr-max"); document.body.classList.add("sr-max-on"); }
     });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") exitMax(); });
+
+    // Stop the easy ways of saving the pages: no download button, no right-click
+    // or long-press "save image", no dragging the picture out.
+    ["contextmenu", "dragstart", "selectstart"].forEach(t => frame.addEventListener(t, e => e.preventDefault()));
+
+    /* ---- Comic on Google Drive (older storybooks) ---- */
+    if (!story.books) {
+      document.title = story.title + " | Comic Story | Bible Buddies";
+      $("[data-sr-title]").textContent = story.title;
+      const f = document.createElement("iframe");
+      f.src = drivePreviewUrl(driveId(story.book));
+      f.title = story.title + " (comic story)";
+      f.allow = "fullscreen"; f.setAttribute("allowfullscreen", "");
+      f.addEventListener("load", () => frame.classList.add("ready"));
+      frame.innerHTML = ""; frame.append(f);
+      return;
+    }
+
+    /* ---- Picture storybook on this site, in one or more languages ---- */
+    const langs = Object.keys(story.books);
+    const LANG_KEY = "bb-story-lang";
+    let saved = ""; try { saved = localStorage.getItem(LANG_KEY) || ""; } catch (e) {}
+    const browser = (navigator.language || "").slice(0, 2);
+    let lang = [params.get("lang"), saved, browser].find(l => l && story.books[l]) || langs[0];
+    let page = 1;
+
+    frame.classList.add("bk");
+    frame.innerHTML = `
+      <div class="bk-stage"><img class="bk-page" alt="" draggable="false"><div class="bk-shield" aria-hidden="true"></div></div>
+      <button type="button" class="bk-nav bk-prev" aria-label="Previous page">‹</button>
+      <button type="button" class="bk-nav bk-next" aria-label="Next page">›</button>
+      <div class="bk-bar"><span class="bk-count" aria-live="polite"></span><button type="button" class="bk-close" aria-label="Close full screen">✕</button></div>`;
+    const img = frame.querySelector(".bk-page");
+    const prev = frame.querySelector(".bk-prev"), next = frame.querySelector(".bk-next");
+    const count = frame.querySelector(".bk-count");
+    frame.querySelector(".bk-close").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen(); exitMax();
+    });
+    const src = (l, n) => `${story.books[l].folder}/${n}.jpg`;
+
+    function show() {
+      const b = story.books[lang];
+      page = Math.min(Math.max(page, 1), b.pages);
+      img.src = src(lang, page);
+      img.alt = `${b.title}, page ${page} of ${b.pages}`;
+      count.textContent = `${page} / ${b.pages}`;
+      prev.disabled = page === 1; next.disabled = page === b.pages;
+      [page - 1, page + 1].forEach(n => { if (n >= 1 && n <= b.pages) new Image().src = src(lang, n); });
+    }
+    function setLang(l) {
+      lang = l;
+      try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+      const b = story.books[l];
+      const h1 = $("[data-sr-title]"); h1.textContent = b.title; h1.lang = l;
+      document.title = b.title + " | Comic Story | Bible Buddies";
+      params.set("lang", l); history.replaceState(null, "", "?" + params.toString());
+      langBox.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lang === l));
+      show();
+    }
+    const langBox = $("[data-sr-langs]");
+    if (langs.length > 1) {
+      langBox.hidden = false;
+      langBox.innerHTML = langs.map(l => `<button type="button" class="filter-btn" data-lang="${l}" lang="${l}">${story.books[l].name}</button>`).join("");
+      langBox.querySelectorAll("button").forEach(x => x.addEventListener("click", () => setLang(x.dataset.lang)));
+    }
+    const go = d => { page += d; show(); };
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    document.addEventListener("keydown", e => {
+      if (e.target.closest && e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+    });
+    let x0 = null;
+    frame.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+    frame.addEventListener("touchend", e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    });
+    img.addEventListener("load", () => frame.classList.add("ready"));
+    setLang(lang);
   })();
   </script>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>

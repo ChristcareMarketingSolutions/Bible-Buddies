@@ -37,8 +37,8 @@
   <meta name="theme-color" content="#4CB4E7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026121012">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Baloo+Tammudu+2:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2026122310">
   <!-- Visitor counter: GoatCounter (no cookies, no personal data). Stats: https://bible-buddiesworld.goatcounter.com -->
   <script data-goatcounter="https://bible-buddiesworld.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -141,11 +141,11 @@
       <div class="search-results"></div>
     </div>
   </div>
-  <script src="js/data.js?v=2026121012"></script>
-  <script src="js/progress.js?v=2026121012"></script>
-  <script src="js/video-glimpses.js?v=2026121012"></script>
-  <script src="js/app.js?v=2026121012"></script>
-  <script src="js/reels.js?v=2026121012"></script>
+  <script src="js/data.js?v=2026122310"></script>
+  <script src="js/progress.js?v=2026122310"></script>
+  <script src="js/video-glimpses.js?v=2026122310"></script>
+  <script src="js/app.js?v=2026122310"></script>
+  <script src="js/reels.js?v=2026122310"></script>
   <div class="modal vs-modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="vs-title">
     <div class="modal-box vs-box">
       <button class="modal-close" data-vs-close aria-label="Close video">✕</button>
@@ -283,9 +283,10 @@
           <div class="card-icon">${s.emoji}</div>
           <div class="chips"><span class="chip">⏱ ${s.readMins} min</span><span class="chip chip-age">${s.age}</span></div>
           <h3>${s.title}</h3><p>${s.description}</p>
-          ${driveId(s.book)
-            ? `<a class="btn btn-sky" href="story.html?s=${encodeURIComponent(s.id)}">📖 Read Comic Story</a>`
-            : `<a class="btn btn-ghost" href="bible-stories/${s.page}.html">📖 Read the story</a>`}
+          ${s.books && Object.keys(s.books).length > 1 ? `<p class="story-langs">🌐 ${Object.values(s.books).map(b=>b.name).join(" · ")}</p>` : ""}
+          ${bbHasComic(s)
+            ? `<a class="btn btn-sky" href="${bbStoryLink(s)}">📖 Read Comic Story</a>`
+            : `<a class="btn btn-ghost" href="${bbStoryLink(s)}">📖 Read the story</a>`}
         </article>`).join("");
       document.querySelectorAll(".reveal").forEach(r=>r.classList.add("in"));
     }

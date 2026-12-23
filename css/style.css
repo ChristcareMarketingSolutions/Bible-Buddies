@@ -30,8 +30,8 @@
   --cloud:      #EAF6FF;
 
   /* Type */
-  --font-head: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-head: "Fredoka", "Baloo Tammudu 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", "Baloo Tammudu 2", "Segoe UI", system-ui, sans-serif;
   --fs-body:   1.125rem;   /* ~18px — large for young readers */
 
   /* Shape & depth */
@@ -949,6 +949,31 @@ img, video, canvas { max-width: 100%; }
 .sr-actions { justify-content: flex-end; margin: 0 0 0.8rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .sr-actions[hidden] { display: none; }
 @media (max-width: 640px) { .sr-frame { height: 75vh; border-radius: var(--radius); } .sr-emoji { font-size: 2rem; } }
+/* comic reader: language choice and page-by-page picture book */
+.sr-actions { align-items: center; }
+.sr-langs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-right: auto; }
+.sr-langs[hidden] { display: none; }
+.sr-langs .filter-btn[aria-pressed="true"] { background: var(--grape); color: #fff; border-color: var(--grape-deep); }
+.story-langs { margin: -0.2rem 0 0.6rem; font-weight: 800; color: var(--grape-deep); font-size: 0.9rem; }
+.sr-frame.bk { background: #2d2440; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.bk-stage { position: absolute; inset: 0 0 2.6rem; display: flex; align-items: center; justify-content: center; padding: 0.6rem; }
+.bk-page { display: block; max-width: 100%; max-height: 100%; min-height: 0; width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.35); -webkit-user-drag: none; pointer-events: none; }
+.bk-shield { position: absolute; inset: 0; }
+.bk-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 3rem; height: 3rem; border-radius: 50%; border: 3px solid #fff; background: var(--sun); color: var(--ink); font-size: 2rem; line-height: 1; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); z-index: 2; display: grid; place-items: center; padding-bottom: .2rem; }
+.bk-nav:disabled { opacity: .3; cursor: default; }
+.bk-prev { left: 0.6rem; } .bk-next { right: 0.6rem; }
+.bk-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2.6rem; display: flex; align-items: center; justify-content: center; gap: 1rem; color: #fff; font-weight: 800; }
+.bk-close { display: none; position: absolute; right: 0.6rem; background: none; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; }
+.sr-frame.bk:fullscreen .bk-close, .sr-frame.sr-max .bk-close { display: block; }
+.sr-frame.sr-max { position: fixed; inset: 0; z-index: 1000; height: auto; min-height: 0; border: 0; border-radius: 0; }
+body.sr-max-on { overflow: hidden; }
+/* Telugu letters are taller: give them room so lines don't overlap */
+.sr-head h1:lang(te) { line-height: 1.55; }
+.sr-langs [lang="te"] { line-height: 1.4; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+.sr-teachers { margin: 0.9rem 0 0; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
+.sr-teachers[hidden] { display: none; }
+.teacher-copies { margin-top: 1.4rem; }
+@media (max-width: 640px) { .bk-nav { width: 2.5rem; height: 2.5rem; font-size: 1.6rem; } .bk-stage { padding: 0.3rem; } }
 
 /* Today's Bible Adventure (home page) */
 .featured.adventure { animation: none; text-align: left; }
