@@ -30,8 +30,8 @@
   --cloud:      #EAF6FF;
 
   /* Type */
-  --font-head: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-head: "Fredoka", "Baloo Tammudu 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", "Baloo Tammudu 2", "Segoe UI", system-ui, sans-serif;
   --fs-body:   1.125rem;   /* ~18px — large for young readers */
 
   /* Shape & depth */
@@ -967,6 +967,9 @@ img, video, canvas { max-width: 100%; }
 .sr-frame.bk:fullscreen .bk-close, .sr-frame.sr-max .bk-close { display: block; }
 .sr-frame.sr-max { position: fixed; inset: 0; z-index: 1000; height: auto; min-height: 0; border: 0; border-radius: 0; }
 body.sr-max-on { overflow: hidden; }
+/* Telugu letters are taller: give them room so lines don't overlap */
+.sr-head h1:lang(te) { line-height: 1.55; }
+.sr-langs [lang="te"] { line-height: 1.4; padding-top: 0.1rem; padding-bottom: 0.1rem; }
 .sr-teachers { margin: 0.9rem 0 0; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
 .sr-teachers[hidden] { display: none; }
 .teacher-copies { margin-top: 1.4rem; }
