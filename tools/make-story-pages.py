@@ -345,7 +345,7 @@ VIDS = json.loads(subprocess.check_output(
      str(ROOT / "js/data.js")]))
 def video_thumb(link):
     m = re.search(r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([\w-]{11})", link or "")
-    if m: return f"https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg", 480, 360
+    if m: return f"{SITE}images/video-thumbs/{m.group(1)}.jpg", 480, 360   # saved on our own site (privacy)
     d = re.search(r"/d/([\w-]{20,})", link or "")
     if d: return f"https://drive.google.com/thumbnail?id={d.group(1)}&sz=w1200", 1200, 675
     return None
@@ -401,7 +401,7 @@ tp.write_text(t)
 # ---------- sitemap ----------
 main_pages = [("", "1.0"), ("stories.html", "0.9"), ("bible-stories/", "0.9"), ("games.html", "0.9"), ("meet-jesus.html", "0.8"),
               ("memory-verses.html", "0.8"), ("colouring.html", "0.7"), ("explorer.html", "0.7"),
-              ("teachers.html", "0.7"), ("about.html", "0.5"), ("contact.html", "0.5")]
+              ("teachers.html", "0.7"), ("about.html", "0.5"), ("contact.html", "0.5"), ("privacy.html", "0.4")]
 main_pages.insert(3, ("walk-with-jesus/", "0.9"))
 urls = [(SITE + p, pr) for p, pr in main_pages] + [(f"{SITE}bible-stories/{s}.html", "0.7") for s, a, i in pages] + \
        [(f"{SITE}walk-with-jesus/{sl}.html", "0.6") for sl, st, n in stop_pages]

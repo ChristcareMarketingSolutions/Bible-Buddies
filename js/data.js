@@ -8,9 +8,9 @@
    ===================================================================== */
 
 /* ---------- BIBLE STORIES ----------
-   book: the story's PDF (comic storybook). Paste its Google Drive share link
-   (Share → "Anyone with the link" → Copy link). Leave "" while it's not ready:
-   the card then opens the story's page in the Story Library instead.
+   book: no longer used. Storybooks are NOT embedded from Google Drive any more
+   (children's privacy: no third-party viewers on this site); use books below.
+   A story without books opens its page in the Story Library instead.
    page: the story's page in the Story Library (bible-stories/<page>.html).
    books: picture storybooks kept on this website, one per language. Each is a
    folder of page pictures 1.jpg, 2.jpg … (made from the PDF), shown page by page
@@ -21,7 +21,8 @@
 const STORIES = [
   { id: "calms-storm", title: "Jesus Calms the Storm", category: "Miracles of Jesus", emoji: "🌊",
     description: "Jesus shows His friends they can trust Him even when they are afraid.",
-    readMins: 4, age: "Ages 5 to 9", comic: "", pdf: "", book: "https://drive.google.com/file/d/1NMnBj_qQWVxSI3JEgox3R_MHgg25ThBL/view?usp=sharing", page: "jesus-calms-the-storm" },
+    readMins: 4, age: "Ages 5 to 9", comic: "", pdf: "", book: "", page: "jesus-calms-the-storm",
+    books: { en: { name: "English", title: "Jesus Calms the Storm", folder: "comics/jesus-calms-the-storm/en", pages: 6 } } },
   { id: "feeds-5000", title: "Jesus Feeds the 5,000", category: "Miracles of Jesus", emoji: "🍞",
     description: "A boy's small lunch becomes a feast for thousands of people.",
     readMins: 5, age: "Ages 5 to 10", comic: "", pdf: "", book: "", page: "jesus-feeds-5000-people" },
@@ -59,9 +60,13 @@ const STORIES = [
 ];
 
 /* ---------- VIDEO STORIES (Stories page, top section) ----------
-   video: the video's YouTube link (Public or Unlisted, "Made for kids") or a
-   Google Drive share link (Share → "Anyone with the link").
-   Videos play inside the page; there is no download button.
+   video: the video's YouTube link (Public or Unlisted). Children's privacy rules:
+   - the video MUST be set to "Made for kids" in YouTube Studio
+   - save its picture as images/video-thumbs/<YouTube id>.jpg (open
+     https://i.ytimg.com/vi/<YouTube id>/hqdefault.jpg and save it), so nothing
+     is loaded from YouTube until a child presses Play
+   - no Google Drive links (Drive is not made for children's sites)
+   Videos play inside the page in YouTube's privacy-enhanced mode; no download button.
    To add a video, copy a { ... } block and edit it. */
 const VIDEO_STORIES = [
   { id: "parable-of-the-sower", title: "The Parable of the Sower", emoji: "🌱", ref: "Matthew 13:1–23",

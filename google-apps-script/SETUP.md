@@ -5,14 +5,15 @@ your Google account and, for every contact-form message, sends from **your
 Gmail**:
 
 1. a notification to you with the visitor's message (press **Reply** to answer them), and
-2. a welcome email to the visitor.
+2. a short "we got your message" confirmation to the visitor (no links).
+
+It also keeps your inbox within the children's privacy rules (see the site's
+Privacy Policy): messages without the "I am a grown-up" tick are refused, and
+every contact-form conversation is deleted after 30 days (Step 5).
 
 It is free. A normal Gmail account can send about 100 emails a day, and each
 message uses 2, so the script stops at 40 messages a day to stay safely under
 that limit.
-
-Until you finish these steps, the website keeps using FormSubmit.co, so the
-form never stops working.
 
 ## Step 1: Create the script (about 5 minutes)
 
@@ -58,6 +59,19 @@ const APPS_SCRIPT_URL = "";
 
 and paste the URL between the quotes. Publish the change (merge to `main`),
 then send a test message from the Contact page.
+
+## Step 5: Switch on the 30-day deletion (do this once)
+
+1. In the function menu next to **Run**, choose `setupCleanup`, then click **Run**.
+2. Allow the permissions Google asks for (same steps as Step 2).
+3. Check **Triggers** (the clock icon in the left menu): there is now one for
+   `deleteOldMessages`, every day. From now on, contact-form conversations
+   (labelled **Contact form** in Gmail) go to the Bin 30 days after they arrive,
+   and Gmail empties the Bin within another 30 days.
+
+If you need to keep a message longer (for example, a teacher you are working
+with), copy the useful part into a note without the email address, or ask the
+sender to write again.
 
 ## Changing the script later
 

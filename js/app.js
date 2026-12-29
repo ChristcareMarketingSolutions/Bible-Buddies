@@ -323,7 +323,7 @@ function bbVideo(link) {
   const y = String(link || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
   if (y) return { kind: "youtube", id: y[1],
     embed: `https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&rel=0&modestbranding=1&playsinline=1`,
-    thumb: `https://i.ytimg.com/vi/${y[1]}/hqdefault.jpg` };
+    thumb: `${BB_BASE}images/video-thumbs/${y[1]}.jpg` };   // saved on our site (save each new video's picture there): nothing loads from YouTube until Play
   const d = driveId(link);
   if (d) return { kind: "drive", id: d, embed: drivePreviewUrl(d), thumb: `https://drive.google.com/thumbnail?id=${d}&sz=w640` };
   return null;
